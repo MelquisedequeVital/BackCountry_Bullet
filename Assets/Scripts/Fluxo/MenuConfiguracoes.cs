@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Tela de Configurações do menu principal: abas Áudio (volume geral), Imagem (tela cheia e resolução)
+/// Tela de Configurações do menu principal: abas Áudio (volume geral), Imagem (tela cheia, resolução e iluminação)
 /// e Controles (só a lista de teclas). As escolhas ficam salvas (PlayerPrefs) e são reaplicadas
 /// sozinhas toda vez que o jogo abre, em qualquer cena.
 /// Ligue o botão Configurações em Abrir() e o Voltar em Fechar(). Os botões das abas chamam MostrarAba(0, 1 ou 2).
@@ -28,6 +28,8 @@ public class MenuConfiguracoes : MonoBehaviour
     [Header("Imagem")]
     public Toggle toggleTelaCheia;
     public TMP_Dropdown dropdownResolucao;
+    [Tooltip("Manhã / Tarde / Noite (a escolha fica salva; na pausa muda na hora)")]
+    public TMP_Dropdown dropdownIluminacao;
 
     private readonly List<Vector2Int> resolucoes = new List<Vector2Int>();
 
@@ -41,6 +43,11 @@ public class MenuConfiguracoes : MonoBehaviour
         int largura = PlayerPrefs.GetInt(ChaveLargura, Screen.width);
         int altura = PlayerPrefs.GetInt(ChaveAltura, Screen.height);
         Screen.SetResolution(largura, altura, telaCheia ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
+    }
+
+    void Awake()
+    {
+        if (dropdownIluminacao != null) dropdownIluminacao.onValueChanged.AddListener(MudarIluminacao);
     }
 
     void OnEnable()
@@ -94,6 +101,12 @@ public class MenuConfiguracoes : MonoBehaviour
         PlayerPrefs.SetInt(ChaveAltura, resolucao.y);
     }
 
+    /// <summary>0 = Manhã, 1 = Tarde, 2 = Noite. Fica salvo; se a fase estiver aberta (pausa), muda na hora.</summary>
+    public void MudarIluminacao(int indice)
+    {
+        IluminacaoDoJogo.Escolhido = (IluminacaoDoJogo.Periodo)Mathf.Clamp(indice, 0, 2);
+    }
+
     // Preenche os campos com o que está valendo agora, sem disparar os eventos de mudança
     void AtualizarCampos()
     {
@@ -102,6 +115,13 @@ public class MenuConfiguracoes : MonoBehaviour
         if (textoVolume != null) textoVolume.text = Mathf.RoundToInt(volume * 100f) + "%";
 
         if (toggleTelaCheia != null) toggleTelaCheia.SetIsOnWithoutNotify(Screen.fullScreen);
+
+        if (dropdownIluminacao != null)
+        {
+            dropdownIluminacao.ClearOptions();
+            dropdownIluminacao.AddOptions(new List<string> { "Manhã", "Tarde", "Noite" });
+            dropdownIluminacao.SetValueWithoutNotify((int)IluminacaoDoJogo.Escolhido);
+        }
 
         if (dropdownResolucao == null) return;
         resolucoes.Clear();

@@ -68,6 +68,7 @@ namespace BackcountryBullet.EditorTools
         {
             EditorApplication.delayCall += () =>
             {
+                if (EditorApplication.isPlayingOrWillChangePlaymode) return; // nunca mexe na cena durante o Play
                 if (EditorPrefs.GetBool(ChaveAuto, false)) return;
                 var cena = SceneManager.GetSceneByPath(CaminhoCena);
                 if (!cena.isLoaded) return;

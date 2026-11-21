@@ -54,6 +54,7 @@ namespace BackcountryBullet.EditorTools
         {
             EditorApplication.delayCall += () =>
             {
+                if (EditorApplication.isPlayingOrWillChangePlaymode) return; // nunca mexe na cena durante o Play
                 if (!Modelos.All(m => File.Exists($"{Pasta}/{m}/{m}.fbx"))) return;
                 if (!Modelos.All(m => File.Exists($"{PastaPrefabs}/Cenario_{m}.prefab"))) CriarPrefabs();
                 if (EditorPrefs.GetBool(ChaveAuto, false)) return;

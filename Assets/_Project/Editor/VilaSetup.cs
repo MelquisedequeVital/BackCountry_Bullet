@@ -90,6 +90,7 @@ namespace BackcountryBullet.EditorTools
         {
             EditorApplication.delayCall += () =>
             {
+                if (EditorApplication.isPlayingOrWillChangePlaymode) return; // nunca mexe na cena durante o Play
                 // uma vez: repinta o chão da vila e a estrada (a estrada tinha sumido debaixo da terra batida)
                 const string chaveChao = "BackCountry.Vila.ChaoComEstrada.v1";
                 var cenaAberta = SceneManager.GetSceneByPath(CaminhoCena);

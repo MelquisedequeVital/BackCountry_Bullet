@@ -36,6 +36,7 @@ namespace BackcountryBullet.EditorTools
         {
             EditorApplication.delayCall += () =>
             {
+                if (EditorApplication.isPlayingOrWillChangePlaymode) return; // nunca mexe na cena durante o Play
                 if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabTorre) != null &&
                     AssetDatabase.LoadAssetAtPath<GameObject>(PrefabArena) != null)
                 {

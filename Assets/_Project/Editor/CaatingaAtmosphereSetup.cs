@@ -16,6 +16,75 @@ namespace BackcountryBullet.EditorTools
         public const string SkyMaterialPath = "Assets/_Project/Environment/Materials/M_Ceu_Caatinga.mat";
         public const string ProfilePath = "Assets/_Project/Settings/VP_Caatinga.asset";
 
+        public const string SkyTardeTexturePath = "Assets/_Project/Environment/Textures/T_Ceu_Tardezinha.png";
+        public const string SkyTardeMaterialPath = "Assets/_Project/Environment/Materials/M_Ceu_Tardezinha.mat";
+
+        /// <summary>
+        /// Tardezinha no sertão: sol baixo e alaranjado (sombras compridas), céu com o horizonte em brasa e nuvens
+        /// douradas por baixo, ambiente e névoa quentes, balanço de branco puxado para o laranja. As luzes das casas
+        /// (bar, janelas piscando, portal) passam a aparecer.
+        /// </summary>
+        [MenuItem("Tools/Backcountry Bullet/Aplicar atmosfera de tardezinha na cena aberta")]
+        public static void ApplyTardezinha()
+        {
+            Apply(); // garante sol, volume e câmera; depois troca tudo para a tarde
+
+            var sun = FindSun();
+            Undo.RecordObject(sun, "Sol"); Undo.RecordObject(sun.transform, "Sol");
+            sun.transform.rotation = Quaternion.Euler(22f, 65f, 0f);    // sol de fim de tarde, ainda alto o bastante para iluminar bem
+            sun.color = new Color(1f, 0.78f, 0.56f);                     // dourado de fim de tarde (menos laranja = mais claro)
+            sun.intensity = 2.6f;
+            sun.shadowStrength = 0.75f;
+
+            var skyTex = BuildCloudSky(SkyTardeTexturePath, 2048, 1024, 31,
+                zenith: new Color(0.4f, 0.52f, 0.78f), horizon: new Color(1f, 0.76f, 0.52f), ground: new Color(0.55f, 0.45f, 0.38f),
+                cloudLit: new Color(1f, 0.88f, 0.72f), cloudDark: new Color(0.78f, 0.62f, 0.62f));
+            var sky = AssetDatabase.LoadAssetAtPath<Material>(SkyTardeMaterialPath);
+            if (sky == null)
+            {
+                sky = new Material(Shader.Find("Skybox/Panoramic")) { name = "M_Ceu_Tardezinha" };
+                AssetDatabase.CreateAsset(sky, SkyTardeMaterialPath);
+            }
+            sky.shader = Shader.Find("Skybox/Panoramic");
+            sky.SetTexture("_MainTex", skyTex);
+            sky.SetFloat("_Mapping", 1f); sky.SetFloat("_ImageType", 0f);
+            sky.SetFloat("_Exposure", 1.2f); sky.SetFloat("_Rotation", 0f);
+            sky.SetColor("_Tint", new Color(0.5f, 0.5f, 0.5f));
+            EditorUtility.SetDirty(sky);
+            RenderSettings.skybox = sky;
+
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.72f, 0.74f, 0.88f);    // céu claro, levemente lilás
+            RenderSettings.ambientEquatorColor = new Color(0.95f, 0.76f, 0.6f); // horizonte dourado
+            RenderSettings.ambientGroundColor = new Color(0.55f, 0.43f, 0.35f);
+            RenderSettings.reflectionIntensity = 0.6f;
+
+            RenderSettings.fogColor = new Color(0.95f, 0.8f, 0.66f);           // poeira dourada clara no ar
+            RenderSettings.fogStartDistance = 160f;
+            RenderSettings.fogEndDistance = 1400f;
+
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(ProfilePath);
+            var ca = Get<ColorAdjustments>(profile);
+            ca.postExposure.Override(0.45f);
+            ca.contrast.Override(6f);
+            ca.saturation.Override(4f);
+            ca.colorFilter.Override(new Color(1.03f, 0.99f, 0.94f));
+            var wb = Get<WhiteBalance>(profile);
+            wb.temperature.Override(12f);
+            wb.tint.Override(4f);
+            var bloom = Get<Bloom>(profile);
+            bloom.threshold.Override(1f);
+            bloom.intensity.Override(0.35f);
+            var vig = Get<Vignette>(profile);
+            vig.intensity.Override(0.12f);
+            EditorUtility.SetDirty(profile);
+
+            DynamicGI.UpdateEnvironment();
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.MarkSceneDirty(sun.gameObject.scene);
+            Debug.Log("[Atmosfera] Tardezinha aplicada: sol baixo e laranja, céu de fim de tarde, névoa e ambiente quentes.");
+        }
+
         [MenuItem("Tools/Backcountry Bullet/Aplicar atmosfera na cena aberta")]
         public static void Apply()
         {
@@ -140,12 +209,15 @@ namespace BackcountryBullet.EditorTools
         /// Céu panorâmico (lat-long) gerado por código: azul que clareia no horizonte, cumulus brancos de base plana
         /// e sombreado cinza-azulado embaixo, mais densos perto do horizonte. Abaixo do horizonte, tom de terra.
         /// </summary>
-        public static Texture2D BuildCloudSky(string path, int w, int h, int seed)
+        public static Texture2D BuildCloudSky(string path, int w, int h, int seed,
+            Color? zenith = null, Color? horizon = null, Color? ground = null, Color? cloudLit = null, Color? cloudDark = null,
+            int estrelas = 0, float coberturaDeNuvem = 0.52f)
         {
             var rng = new System.Random(seed);
             Vector2 off = new Vector2((float)rng.NextDouble() * 1000f, (float)rng.NextDouble() * 1000f);
             var px = new Color[w * h];
-            Color zenith = new Color(0.27f, 0.47f, 0.78f), horizon = new Color(0.72f, 0.81f, 0.91f), ground = new Color(0.55f, 0.5f, 0.44f);
+            Color zen = zenith ?? new Color(0.27f, 0.47f, 0.78f), hor = horizon ?? new Color(0.72f, 0.81f, 0.91f), chao = ground ?? new Color(0.55f, 0.5f, 0.44f);
+            Color nuvemClara = cloudLit ?? Color.white, nuvemEscura = cloudDark ?? new Color(0.78f, 0.81f, 0.87f);
             for (int y = 0; y < h; y++)
             {
                 float lat = (y / (float)(h - 1)) * Mathf.PI - Mathf.PI * 0.5f;   // -90..90
@@ -153,10 +225,10 @@ namespace BackcountryBullet.EditorTools
                 for (int x = 0; x < w; x++)
                 {
                     Color c;
-                    if (el < 0f) c = Color.Lerp(horizon, ground, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(-el * 6f)));
+                    if (el < 0f) c = Color.Lerp(hor, chao, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(-el * 6f)));
                     else
                     {
-                        c = Color.Lerp(horizon, zenith, Mathf.Pow(Mathf.Clamp01(el), 0.55f));
+                        c = Color.Lerp(hor, zen, Mathf.Pow(Mathf.Clamp01(el), 0.55f));
                         // nuvens: projeta a direção num plano de nuvens (perspectiva: mais densas e achatadas no horizonte)
                         float lon = x / (float)w * Mathf.PI * 2f;
                         float d = 1f / Mathf.Max(el, 0.03f);
@@ -164,17 +236,28 @@ namespace BackcountryBullet.EditorTools
                         float n = 0f, amp = 0.5f, norm = 0f; Vector2 qq = q;
                         for (int o = 0; o < 5; o++) { n += Mathf.PerlinNoise(qq.x, qq.y) * amp; norm += amp; qq *= 2.1f; amp *= 0.5f; }
                         n /= norm;
-                        float cover = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.52f, 0.66f, n));
+                        float cover = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(coberturaDeNuvem, coberturaDeNuvem + 0.14f, n));
                         // base plana sombreada: amostra deslocada "para baixo" no plano dá o lado de sombra
                         float nb = Mathf.PerlinNoise(q.x + 0.15f, q.y + 0.15f);
                         float shade = Mathf.Lerp(1f, 0.72f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 0.7f, nb)));
-                        Color cloud = Color.Lerp(new Color(0.78f, 0.81f, 0.87f), Color.white, Mathf.InverseLerp(0.52f, 0.8f, n)) * shade;
+                        Color cloud = Color.Lerp(nuvemEscura, nuvemClara, Mathf.InverseLerp(0.52f, 0.8f, n)) * shade;
                         float fade = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.01f, 0.08f, el)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 0.9f, el)) * 0.6f);
                         c = Color.Lerp(c, cloud, cover * fade);
                     }
                     c.a = 1f;
                     px[y * w + x] = c;
                 }
+            }
+            // estrelas: pontinhos claros só no céu (acima do horizonte), mais apagadas perto dele
+            var rs = new System.Random(seed + 99);
+            for (int i = 0; i < estrelas; i++)
+            {
+                int sx = rs.Next(w), sy = h / 2 + 8 + rs.Next(h / 2 - 8);
+                float el = Mathf.Sin(((sy / (float)(h - 1)) * Mathf.PI) - Mathf.PI * 0.5f);
+                float brilho = (0.35f + (float)rs.NextDouble() * 0.65f) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.35f, el));
+                var k = rs.NextDouble() < 0.15 ? new Color(0.75f, 0.85f, 1f) : new Color(1f, 0.95f, 0.9f);
+                int idx = sy * w + sx;
+                px[idx] = Color.Lerp(px[idx], k, brilho);
             }
             var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
             tex.SetPixels(px); tex.Apply();
@@ -202,7 +285,7 @@ namespace BackcountryBullet.EditorTools
             }
         }
 
-        static T Get<T>(VolumeProfile p) where T : VolumeComponent
+        internal static T Get<T>(VolumeProfile p) where T : VolumeComponent
         {
             if (!p.TryGet<T>(out var c))
             {
@@ -214,7 +297,7 @@ namespace BackcountryBullet.EditorTools
             return c;
         }
 
-        static Light FindSun()
+        internal static Light FindSun()
         {
             if (RenderSettings.sun != null) return RenderSettings.sun;
             foreach (var l in Object.FindObjectsByType<Light>()) if (l.type == LightType.Directional) return l;

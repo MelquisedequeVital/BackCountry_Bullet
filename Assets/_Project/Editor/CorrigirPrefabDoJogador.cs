@@ -15,7 +15,7 @@ namespace BackcountryBullet.EditorTools
     {
         const string Caminho = "Assets/Prefabs/Jogador/Jogador.prefab";
 
-        static CorrigirPrefabDoJogador() => EditorApplication.delayCall += () => Corrigir(false);
+        static CorrigirPrefabDoJogador() => EditorApplication.delayCall += () => { if (!EditorApplication.isPlayingOrWillChangePlaymode) Corrigir(false); };
 
         [MenuItem("BackCountry/Jogador/Conferir componentes do prefab Jogador")]
         static void Menu() => Corrigir(true);

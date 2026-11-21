@@ -39,6 +39,7 @@ namespace BackcountryBullet.EditorTools
         {
             EditorApplication.delayCall += () =>
             {
+                if (EditorApplication.isPlayingOrWillChangePlaymode) return; // nunca mexe na cena durante o Play
                 var fbx = AssetDatabase.LoadAssetAtPath<GameObject>(CaminhoFbx);
                 if (fbx == null) return;
                 if (AssetDatabase.LoadAssetAtPath<GameObject>(CaminhoPrefab) == null)

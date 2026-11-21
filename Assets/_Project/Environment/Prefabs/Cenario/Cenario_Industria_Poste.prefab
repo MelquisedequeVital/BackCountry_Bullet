@@ -229,6 +229,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6889591599239007198}
+  - component: {fileID: 2949191118848607697}
   m_Layer: 0
   m_Name: Cenario_Industria_Poste
   m_TagString: Untagged
@@ -254,6 +255,26 @@ Transform:
   - {fileID: 6594907326966552935}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!205 &2949191118848607697
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4508086530841683103}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 3.6832652, z: -0.00000023841858}
+  m_Size: 7.3665304
+  m_FadeMode: 0
+  m_AnimateCrossFading: 0
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.012
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 3737506658599793639}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1001 &2603044443172761443
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -308,7 +329,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: f9c60d390ba0b864486e995d9c4d0609, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 4
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -318,5 +339,10 @@ PrefabInstance:
 --- !u!4 &2564068109646334088 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f9c60d390ba0b864486e995d9c4d0609, type: 3}
+  m_PrefabInstance: {fileID: 2603044443172761443}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &3737506658599793639 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: f9c60d390ba0b864486e995d9c4d0609, type: 3}
   m_PrefabInstance: {fileID: 2603044443172761443}
   m_PrefabAsset: {fileID: 0}

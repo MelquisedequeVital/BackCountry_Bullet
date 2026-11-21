@@ -9,6 +9,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5648024245479649468}
+  - component: {fileID: 207791525258049321}
+  - component: {fileID: 1284599365237161012}
   m_Layer: 0
   m_Name: Cenario_Parque_Entulho
   m_TagString: Untagged
@@ -32,6 +34,47 @@ Transform:
   - {fileID: 5827844635331639358}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &207791525258049321
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2544212192983095445}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 24.000002, y: 2.7411118, z: 13.603282}
+  m_Center: {x: 0, y: 1.3705559, z: 0}
+--- !u!205 &1284599365237161012
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2544212192983095445}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 2.2842598, z: 0}
+  m_Size: 24.000002
+  m_FadeMode: 0
+  m_AnimateCrossFading: 0
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.012
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 4659964530913461073}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1001 &6298865363805724629
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -86,13 +129,18 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 927f943aaf34e904c80d6a9d10a6f722, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 22
+      value: 18
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 927f943aaf34e904c80d6a9d10a6f722, type: 3}
+--- !u!23 &4659964530913461073 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: 927f943aaf34e904c80d6a9d10a6f722, type: 3}
+  m_PrefabInstance: {fileID: 6298865363805724629}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &5827844635331639358 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 927f943aaf34e904c80d6a9d10a6f722, type: 3}

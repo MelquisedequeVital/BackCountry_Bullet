@@ -108,6 +108,16 @@ namespace BackcountryBullet.EditorTools
             Debug.Log($"Iluminação: {p}. Salve a cena com Ctrl+S.");
         }
 
+        /// <summary>Atualiza os valores dos três períodos no objeto Iluminacao e reaplica o período padrão.
+        /// A névoa termina perto dos 500 m: a câmera do jogador não desenha nada além disso (corta sem "parede").</summary>
+        public static void ReaplicarPeriodos(Scene cena)
+        {
+            var comp = Configurar(cena);
+            if (comp == null) return;
+            comp.Aplicar(comp.padrao);
+            EditorUtility.SetDirty(comp);
+        }
+
         static bool Preparar(out Scene cena)
         {
             cena = default;
@@ -157,7 +167,7 @@ namespace BackcountryBullet.EditorTools
                 rotacaoDoSol = new Vector3(32f, 250f, 0f), corDoSol = new Color(1f, 0.94f, 0.84f), intensidadeDoSol = 2.2f, forcaDaSombra = 0.75f,
                 ceu = ceuManha,
                 ambienteCeu = new Color(0.66f, 0.75f, 0.88f), ambienteHorizonte = new Color(0.68f, 0.68f, 0.64f), ambienteChao = new Color(0.46f, 0.38f, 0.32f),
-                nevoa = new Color(0.72f, 0.8f, 0.9f), nevoaInicio = 150f, nevoaFim = 1400f,
+                nevoa = new Color(0.72f, 0.8f, 0.9f), nevoaInicio = 110f, nevoaFim = 520f,
                 exposicao = 0.25f, contraste = 8f, saturacao = -4f, filtro = Color.white, temperatura = -2f, tom = 0f,
                 bloomLimiar = 1.1f, bloomIntensidade = 0.2f, vinheta = 0.12f,
                 luzesNoturnas = false, brilhoDaFachada = Color.white * 0.36f,
@@ -167,7 +177,7 @@ namespace BackcountryBullet.EditorTools
                 rotacaoDoSol = new Vector3(22f, 65f, 0f), corDoSol = new Color(1f, 0.78f, 0.56f), intensidadeDoSol = 2.6f, forcaDaSombra = 0.75f,
                 ceu = ceuTarde,
                 ambienteCeu = new Color(0.72f, 0.74f, 0.88f), ambienteHorizonte = new Color(0.95f, 0.76f, 0.6f), ambienteChao = new Color(0.55f, 0.43f, 0.35f),
-                nevoa = new Color(0.95f, 0.8f, 0.66f), nevoaInicio = 160f, nevoaFim = 1400f,
+                nevoa = new Color(0.95f, 0.8f, 0.66f), nevoaInicio = 120f, nevoaFim = 520f,
                 exposicao = 0.45f, contraste = 6f, saturacao = 4f, filtro = new Color(1.03f, 0.99f, 0.94f), temperatura = 12f, tom = 4f,
                 bloomLimiar = 1f, bloomIntensidade = 0.35f, vinheta = 0.12f,
                 luzesNoturnas = false, brilhoDaFachada = Color.white * 0.36f,
@@ -178,7 +188,7 @@ namespace BackcountryBullet.EditorTools
                 rotacaoDoSol = new Vector3(38f, 215f, 0f), corDoSol = new Color(0.62f, 0.72f, 0.98f), intensidadeDoSol = 1.15f, forcaDaSombra = 0.55f,
                 ceu = ceuNoite,
                 ambienteCeu = new Color(0.42f, 0.44f, 0.7f), ambienteHorizonte = new Color(0.46f, 0.34f, 0.6f), ambienteChao = new Color(0.22f, 0.18f, 0.25f),
-                nevoa = new Color(0.17f, 0.14f, 0.3f), nevoaInicio = 90f, nevoaFim = 1000f,
+                nevoa = new Color(0.17f, 0.14f, 0.3f), nevoaInicio = 70f, nevoaFim = 460f,
                 exposicao = 1.0f, contraste = 14f, saturacao = 18f, filtro = new Color(0.95f, 0.97f, 1.06f), temperatura = -16f, tom = 8f,
                 bloomLimiar = 0.75f, bloomIntensidade = 1.3f, vinheta = 0.18f,
                 luzesNoturnas = true, brilhoDaFachada = new Color(0.45f, 1.05f, 1.5f) * 1.3f,

@@ -1,0 +1,16 @@
+{
+ "CARRO_Lataria": {
+  "tex_cor": "Carro_Velho_Lataria_Cor.jpg",
+  "tex_normal": "Carro_Velho_Lataria_Normal.jpg",
+  "tex_metal": "Carro_Velho_Lataria_MetalSuave.png"
+ },
+ "CARRO_Vidro": {
+  "cor": [
+   0.1,
+   0.12,
+   0.1
+  ],
+  "transparente": true,
+  "suavidade": 0.6
+ }
+}

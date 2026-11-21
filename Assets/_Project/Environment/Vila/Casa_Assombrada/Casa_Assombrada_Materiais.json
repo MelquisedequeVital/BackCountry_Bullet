@@ -1,0 +1,50 @@
+{
+ "ASSOMBRADA_Casa": {
+  "suavidade": 0.15,
+  "tex_cor": "Casa_Assombrada_Casa_Cor.jpg"
+ },
+ "ASSOMBRADA_Vidro": {
+  "cor": [
+   0.08,
+   0.1,
+   0.12
+  ],
+  "transparente": true,
+  "suavidade": 0.85
+ },
+ "ASSOMBRADA_Linhas": {
+  "cor": [
+   0.25,
+   0.22,
+   0.2
+  ]
+ },
+ "ASSOMBRADA_DentroDaJanela": {
+  "cor": [
+   0.05,
+   0.04,
+   0.04
+  ]
+ },
+ "ASSOMBRADA_DentroEscuro": {
+  "cor": [
+   0.02,
+   0.02,
+   0.02
+  ]
+ },
+ "ASSOMBRADA_LuzDaJanela": {
+  "cor": [
+   1.0,
+   0.72,
+   0.35
+  ],
+  "emissao": [
+   1.0,
+   0.72,
+   0.35,
+   4.0
+  ],
+  "luz_que_pisca": true
+ }
+}

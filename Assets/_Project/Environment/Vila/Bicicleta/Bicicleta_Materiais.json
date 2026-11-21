@@ -1,0 +1,13 @@
+{
+ "BICICLETA_Quadro": {
+  "tex_cor": "Bicicleta_Quadro_Cor.jpg",
+  "tex_normal": "Bicicleta_Quadro_Normal.jpg",
+  "tex_metal": "Bicicleta_Quadro_MetalSuave.png"
+ },
+ "BICICLETA_Corrente": {
+  "recorte": true,
+  "metalico": 0.8,
+  "tex_cor": "Bicicleta_Corrente_Cor.png",
+  "tex_normal": "Bicicleta_Corrente_Normal.jpg"
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "CABANA_Madeira": {
+  "tex_cor": "Casa_Cabana_Madeira_Cor.jpg",
+  "tex_normal": "Casa_Cabana_Madeira_Normal.jpg",
+  "tex_metal": "Casa_Cabana_Madeira_MetalSuave.png"
+ },
+ "CABANA_Metal": {
+  "tex_cor": "Casa_Cabana_Metal_Cor.jpg",
+  "tex_normal": "Casa_Cabana_Metal_Normal.jpg",
+  "tex_metal": "Casa_Cabana_Metal_MetalSuave.png"
+ },
+ "CABANA_Palha": {
+  "tex_cor": "Casa_Cabana_Palha_Cor.jpg",
+  "tex_normal": "Casa_Cabana_Palha_Normal.jpg",
+  "tex_metal": "Casa_Cabana_Palha_MetalSuave.png"
+ },
+ "CABANA_PalhaFios": {
+  "recorte": true,
+  "tex_cor": "Casa_Cabana_PalhaFios_Cor.png",
+  "tex_normal": "Casa_Cabana_PalhaFios_Normal.jpg"
+ },
+ "CABANA_Toras": {
+  "tex_cor": "Casa_Cabana_Toras_Cor.jpg",
+  "tex_normal": "Casa_Cabana_Toras_Normal.jpg",
+  "tex_metal": "Casa_Cabana_Toras_MetalSuave.png"
+ }
+}

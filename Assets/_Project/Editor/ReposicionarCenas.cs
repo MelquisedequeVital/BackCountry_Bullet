@@ -24,11 +24,13 @@ namespace BackcountryBullet.EditorTools
     public static class ReposicionarCenas
     {
         const string CaminhoCena = "Assets/_Project/Scenes/Caatinga.unity";
-        const string ChaveAuto = "BackCountry.Cenas.Reposicionadas.v1";
+        const string ChaveAuto = "BackCountry.Cenas.Reposicionadas.v2";
 
+        // A vila começa no arco (que fica logo no começo da estrada) e tudo acontece dentro dela, em ordem:
+        // bar (cena 1) → praça (cena 2) → portão (cena 3) → torre (cena 4, não muda).
         // ----- Cena 1: bar -----
-        // A porta do bar fica antes do começo da estrada (dentro da área da vila), do lado direito, virada para a estrada.
-        const float BarAntesDoComeco = 6f;   // m antes do P00
+        // A porta do bar fica do lado direito da estrada, já dentro da vila, virada para a estrada.
+        const float BarS = 30f;              // distância na estrada até a frente do bar (m, a partir do P00)
         const float BarLado = 9f;            // m para o lado da estrada até a porta
         const float FrenteDaPorta = 4f;      // onde o Jogador começa, saindo da porta em direção à estrada
         const float AtrasDoBalcao = 1.3f;
@@ -42,24 +44,24 @@ namespace BackcountryBullet.EditorTools
 
         static readonly Lugar[] Lugares =
         {
-            // Cena 1 — robôs azuis na estrada, a ~35 m da janela
-            new Lugar("InimigoTutorial1_A", 32f, 2f, Olhar.ParaQuemVem),
-            new Lugar("InimigoTutorial1_B", 38f, -2f, Olhar.ParaQuemVem),
+            // Cena 1 — robôs azuis na estrada, a ~35 m da janela do bar
+            new Lugar("InimigoTutorial1_A", 62f, 2f, Olhar.ParaQuemVem),
+            new Lugar("InimigoTutorial1_B", 68f, -2f, Olhar.ParaQuemVem),
             // Cena 2 — praça
-            new Lugar("PontoDeRetorno_Praca", 58f, 0f, Olhar.ParaATorre),
-            new Lugar("NPCTutorial2", 74f, 6f, Olhar.ParaQuemVem),
-            new Lugar("NPCMorador_1", 68f, 8f, Olhar.ParaAEstrada),
-            new Lugar("NPCMorador_2", 80f, 9f, Olhar.ParaAEstrada),
-            new Lugar("NPCMorador_3", 76f, -8f, Olhar.ParaAEstrada),
-            new Lugar("InimigoTutorial2_ZonaAlerta", 88f, 0f, Olhar.ParaATorre),
-            new Lugar("InimigoTutorial2_A", 106f, -6f, Olhar.ParaQuemVem),
-            new Lugar("InimigoTutorial2_B", 107f, 0f, Olhar.ParaQuemVem),
-            new Lugar("InimigoTutorial2_C", 106f, 6f, Olhar.ParaQuemVem),
+            new Lugar("PontoDeRetorno_Praca", 88f, 0f, Olhar.ParaATorre),
+            new Lugar("NPCTutorial2", 104f, 6f, Olhar.ParaQuemVem),
+            new Lugar("NPCMorador_1", 98f, 8f, Olhar.ParaAEstrada),
+            new Lugar("NPCMorador_2", 110f, 9f, Olhar.ParaAEstrada),
+            new Lugar("NPCMorador_3", 106f, -8f, Olhar.ParaAEstrada),
+            new Lugar("InimigoTutorial2_ZonaAlerta", 118f, 0f, Olhar.ParaATorre),
+            new Lugar("InimigoTutorial2_A", 136f, -6f, Olhar.ParaQuemVem),
+            new Lugar("InimigoTutorial2_B", 137f, 0f, Olhar.ParaQuemVem),
+            new Lugar("InimigoTutorial2_C", 136f, 6f, Olhar.ParaQuemVem),
             // Cena 3 — portão
-            new Lugar("PontoDeRetorno_Portao", 130f, 0f, Olhar.ParaATorre),
-            new Lugar("NPCTutorial3", 142f, 6f, Olhar.ParaQuemVem),
-            new Lugar("InimigoTutorial3_ZonaAlerta", 153f, 0f, Olhar.ParaATorre),
-            new Lugar("InimigoTutorial3", 171f, 0f, Olhar.ParaQuemVem),
+            new Lugar("PontoDeRetorno_Portao", 160f, 0f, Olhar.ParaATorre),
+            new Lugar("NPCTutorial3", 172f, 6f, Olhar.ParaQuemVem),
+            new Lugar("InimigoTutorial3_ZonaAlerta", 183f, 0f, Olhar.ParaATorre),
+            new Lugar("InimigoTutorial3", 201f, 0f, Olhar.ParaQuemVem),
         };
 
         // Largura das caixas que precisam cobrir a estrada de lado a lado
@@ -113,10 +115,9 @@ namespace BackcountryBullet.EditorTools
             var limpar = new List<(Vector3 c, float r)>();
 
             // ---------- Cena 1: bar, Seu Zé, Jogador ----------
-            Vector3 inicio = pontos[0];
-            Vector3 frenteInicio = Tangente(pontos, acumulado, 0f);
+            Vector3 frenteInicio = Tangente(pontos, acumulado, BarS);
             Vector3 direitaInicio = Direita(frenteInicio);
-            Vector3 porta = inicio - frenteInicio * BarAntesDoComeco + direitaInicio * BarLado;
+            Vector3 porta = NaEstrada(pontos, acumulado, BarS) + direitaInicio * BarLado;
             Vector3 paraEstrada = -direitaInicio; // a porta olha para a estrada
 
             Undo.RecordObject(bar.transform, "Reposicionar cenas");
@@ -183,6 +184,9 @@ namespace BackcountryBullet.EditorTools
             Debug.Log($"Cenas: bar no começo da estrada (porta em {porta:F0}), Jogador na frente; cenas 2 e 3 mais adiante na estrada. " +
                       $"{removidos} plantas/objetos tirados de dentro e da frente do bar e de perto dos personagens. " +
                       (estavaSuja ? "Salve a cena com Ctrl+S. " : "Cena salva. ") + "Refaça o Bake do NavMesh.");
+
+            // As casas da vila desviam do bar, dos NPCs e dos inimigos: gera a vila de novo nos lugares novos
+            VilaSetup.GerarDeNovo(cena);
             return true;
         }
 

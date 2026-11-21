@@ -71,7 +71,8 @@ namespace BackcountryBullet.EditorTools
             return true;
         }
 
-        static GameObject ImportarModelo(string pasta, string nome)
+        /// <summary>Importa {pasta}/{nome}.fbx com os materiais URP do {nome}_Materiais.json (também usado pela vila).</summary>
+        internal static GameObject ImportarModelo(string pasta, string nome)
         {
             string fbx = $"{pasta}/{nome}.fbx", json = $"{pasta}/{nome}_Materiais.json";
             if (!File.Exists(json)) { Debug.LogError($"Torre e Arena: falta {json}"); return null; }
@@ -103,7 +104,9 @@ namespace BackcountryBullet.EditorTools
                 bool normal = c.Contains("_Normal"), linear = c.Contains("_MetalSuave");
                 ti.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
                 ti.sRGBTexture = !normal && !linear;
-                ti.alphaSource = linear ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
+                // .png de cor guarda o recorte (palha, corrente) no alfa
+                ti.alphaSource = linear || c.EndsWith(".png") ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
+                ti.alphaIsTransparency = !linear && !normal && c.EndsWith(".png");
                 ti.maxTextureSize = 2048;
                 ti.SaveAndReimport();
             }
@@ -139,11 +142,27 @@ namespace BackcountryBullet.EditorTools
                 mat.EnableKeyword("_EMISSION");
                 mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             }
+            else if (d.TryGetValue("emissao", out var ec) && ec is List<object> e && e.Count >= 4)
+            {
+                // [r, g, b, força] (ex.: as janelas acesas da casa assombrada)
+                var corEm = new Color((float)(double)e[0], (float)(double)e[1], (float)(double)e[2]) * (float)(double)e[3];
+                mat.SetColor("_EmissionColor", corEm);
+                mat.EnableKeyword("_EMISSION");
+                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            }
             else
             {
                 mat.SetColor("_EmissionColor", Color.black);
                 mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
             }
+            if (ms == null && d.TryGetValue("metalico", out var mt)) mat.SetFloat("_Metallic", (float)(double)mt);
+
+            // recorte: palha, corrente da bicicleta (o alfa da textura de cor diz onde tem material)
+            bool recorte = d.TryGetValue("recorte", out var rc) && rc is bool rb && rb;
+            mat.SetFloat("_AlphaClip", recorte ? 1f : 0f);
+            mat.SetFloat("_Cutoff", 0.4f);
+            mat.SetFloat("_Cull", recorte ? 0f : 2f); // fios de palha: dos dois lados
+            if (recorte) { mat.EnableKeyword("_ALPHATEST_ON"); mat.renderQueue = (int)RenderQueue.AlphaTest; }
 
             bool transp = d.TryGetValue("transparente", out var tr) && tr is bool b && b;
             if (transp)

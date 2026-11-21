@@ -13,8 +13,8 @@ Personagem jogável: **Severino** (ex-cangaceiro, braço mecânico).
 
 ## Cenas
 1. `Cena1_Bar` — **NPCTutorial1** (Seu Zé): andar, câmera, sacar arma e atirar → **InimigoTutorial1** (Robô Azul)
-2. `Cena2_Praca` — **NPCTutorial2** (Véio Bento): esquiva armada → **InimigoTutorial2** (Robô Roxo)
-3. `Cena3_Portao` — **NPCTutorial3** (Dona Socorro): esquiva desarmada → **InimigoTutorial3** (Robô Laranja)
+2. `Cena2_Praca` — **NPCTutorial2** (Véio Bento, no parque da vila): esquiva armada → **InimigoTutorial2** (Robô Roxo)
+3. `Cena3_Portao` — **NPCTutorial3** (Dona Socorro, na frente da casa assombrada): esquiva desarmada → **InimigoTutorial3** (Robô Laranja, no pátio do datacenter)
 4. `Cena4_Torre` — **NPCBoss** (Coronel Silício) → **Boss** (Super Mecha)
 
 ## Elenco
@@ -36,6 +36,10 @@ Falas dos robôs: `Roteiro/Tutorial/Dialogos/Inimigos/`.
 - `NPCTutorial1_DepoisDaLuta`: "fala com o **Véio Bento**, na praça"
 - `NPCTutorial2_Conversa`: "**Coronel Silício**. Gerente da NimbusCorp..." e várias falas com "Coronel"
 - `NPCBoss_Antes`: "Devolve a água da vila, **Coronel**."
+
+## Caminho do jogador
+O jogador segue a estrada do começo ao fim: arco (entrada da vila) → bar → parque do carrossel → saída da vila → casa assombrada → cerco de sucata com barricadas → portal da NimbusCorp → pátio do datacenter → porta da torre (**E** para entrar) → galpão do boss.
+As falas sempre apontam o próximo lugar ("segue a estrada até o parque", "a casa das janelas piscando", "a porta da torre").
 
 ## Regras do roteiro
 - NPCs falam **antes** e **depois** das lutas, nunca durante.

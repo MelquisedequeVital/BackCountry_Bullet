@@ -1,0 +1,81 @@
+{
+ "PREDIO_Roof_Railing_Cutout": {
+  "recorte": true,
+  "suavidade": 0.6,
+  "tex_cor": "Industria_Predio_Roof_Railing_Cutout_Cor.png"
+ },
+ "PREDIO_Facade_Perforation_Cutout": {
+  "recorte": true,
+  "tex_cor": "Industria_Predio_Facade_Perforation_Cutout_Cor.png",
+  "tex_metal": "Industria_Predio_Facade_Perforation_Cutout_MetalSuave.png"
+ },
+ "PREDIO_White_Panels": {
+  "tex_cor": "Industria_Predio_White_Panels_Cor.jpg",
+  "tex_normal": "Industria_Predio_White_Panels_Normal.jpg",
+  "tex_metal": "Industria_Predio_White_Panels_MetalSuave.png"
+ },
+ "PREDIO_Grey_Panels": {
+  "tex_cor": "Industria_Predio_Grey_Panels_Cor.jpg",
+  "tex_normal": "Industria_Predio_Grey_Panels_Normal.jpg",
+  "tex_metal": "Industria_Predio_Grey_Panels_MetalSuave.png"
+ },
+ "PREDIO_Dark_Cladding": {
+  "tex_cor": "Industria_Predio_Dark_Cladding_Cor.jpg",
+  "tex_normal": "Industria_Predio_Dark_Cladding_Normal.jpg",
+  "tex_metal": "Industria_Predio_Dark_Cladding_MetalSuave.png"
+ },
+ "PREDIO_Plinth": {
+  "tex_cor": "Industria_Predio_Plinth_Cor.jpg",
+  "tex_metal": "Industria_Predio_Plinth_MetalSuave.png"
+ },
+ "PREDIO_Door_Window_Frames": {
+  "tex_cor": "Industria_Predio_Door_Window_Frames_Cor.jpg",
+  "tex_metal": "Industria_Predio_Door_Window_Frames_MetalSuave.png"
+ },
+ "PREDIO_Opaque_Glazing": {
+  "suavidade": 0.7,
+  "tex_cor": "Industria_Predio_Opaque_Glazing_Cor.jpg",
+  "tex_metal": "Industria_Predio_Opaque_Glazing_MetalSuave.png"
+ },
+ "PREDIO_Stair_Railings": {
+  "tex_cor": "Industria_Predio_Stair_Railings_Cor.jpg",
+  "tex_metal": "Industria_Predio_Stair_Railings_MetalSuave.png"
+ },
+ "PREDIO_Steel": {
+  "tex_cor": "Industria_Predio_Steel_Cor.jpg",
+  "tex_metal": "Industria_Predio_Steel_MetalSuave.png"
+ },
+ "PREDIO_Concrete": {
+  "tex_cor": "Industria_Predio_Concrete_Cor.jpg",
+  "tex_metal": "Industria_Predio_Concrete_MetalSuave.png"
+ },
+ "PREDIO_Interior": {
+  "tex_cor": "Industria_Predio_Interior_Cor.jpg",
+  "tex_metal": "Industria_Predio_Interior_MetalSuave.png"
+ },
+ "PREDIO_Portal_Trim": {
+  "tex_cor": "Industria_Predio_Portal_Trim_Cor.jpg",
+  "tex_metal": "Industria_Predio_Portal_Trim_MetalSuave.png"
+ },
+ "PREDIO_Roof": {
+  "tex_cor": "Industria_Predio_Roof_Cor.jpg",
+  "tex_metal": "Industria_Predio_Roof_MetalSuave.png"
+ },
+ "PREDIO_White_Trim": {
+  "tex_cor": "Industria_Predio_White_Trim_Cor.jpg",
+  "tex_metal": "Industria_Predio_White_Trim_MetalSuave.png"
+ },
+ "PREDIO_Grey_Trim": {
+  "tex_cor": "Industria_Predio_Grey_Trim_Cor.jpg",
+  "tex_metal": "Industria_Predio_Grey_Trim_MetalSuave.png"
+ },
+ "PREDIO_Clear_Glazing": {
+  "cor": [
+   0.305,
+   0.402,
+   0.497
+  ],
+  "transparente": true,
+  "suavidade": 0.85
+ }
+}

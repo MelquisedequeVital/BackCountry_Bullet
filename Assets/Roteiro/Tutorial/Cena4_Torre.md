@@ -1,7 +1,7 @@
 # Cena 4: Torre de Resfriamento *(boss: Coronel Silício)*
 
 ## Antes da luta
-*Severino entra na torre. Canos gigantes sugam água do chão. No centro, o **Super Mecha**, um robozão armado de espada, está parado e de costas. No alto, atrás de um vidro, o Coronel Silício, de terno e gravata, controla o robô. A conversa começa sozinha quando Severino entra, sem precisar apertar E.*
+*Severino chega à porta da torre, no fim do pátio do datacenter, e aperta **E** para entrar. Lá dentro, um galpão enorme: no centro, o **Super Mecha**, um robozão armado de espada. No alto, num camarote atrás do robô, o Coronel Silício, de terno e gravata, controla tudo. A conversa começa sozinha quando Severino se aproxima, sem precisar apertar E.*
 
 **CORONEL SILÍCIO** *(pelo alto-falante)*: Ora, ora. Um cangaceiro. Achei que a última versão de vocês tinha sido descontinuada.
 **SEVERINO:** Devolve a água da vila, Coronel.

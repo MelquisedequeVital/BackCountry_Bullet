@@ -29,4 +29,16 @@ MonoBehaviour:
     quem: 0
     personagem: ""
     texto: "Vai com Deus, moço. E com a espingarda também."
+  - tipo: 0
+    quem: 0
+    personagem: ""
+    texto: "Esse carrossel rodava o dia todo. Agora nem o vento quer empurrar."
+  - tipo: 0
+    quem: 0
+    personagem: ""
+    texto: "Tá vendo aquela torre lá no fim da estrada? De noite ela brilha mais que a lua. E bebe mais que um boi."
+  - tipo: 0
+    quem: 0
+    personagem: ""
+    texto: "Metade da vila foi embora. A outra metade tá esperando a chuva... ou um milagre."
   sortearUmaFala: 1

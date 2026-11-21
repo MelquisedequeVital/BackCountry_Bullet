@@ -1,0 +1,26 @@
+{
+ "TANQUE_Concreto": {
+  "suavidade": 0.1,
+  "tex_cor": "Industria_Tanque_Concreto_Cor.jpg"
+ },
+ "TANQUE_FerroEscuro": {
+  "metalico": 0.7,
+  "suavidade": 0.35,
+  "tex_cor": "Industria_Tanque_FerroEscuro_Cor.jpg"
+ },
+ "TANQUE_Ferrugem": {
+  "metalico": 0.4,
+  "suavidade": 0.2,
+  "tex_cor": "Industria_Tanque_Ferrugem_Cor.jpg"
+ },
+ "TANQUE_Tanque": {
+  "metalico": 0.5,
+  "suavidade": 0.3,
+  "tex_cor": "Industria_Tanque_Tanque_Cor.jpg"
+ },
+ "TANQUE_Grade": {
+  "recorte": true,
+  "metalico": 0.8,
+  "tex_cor": "Industria_Tanque_Grade_Cor.png"
+ }
+}

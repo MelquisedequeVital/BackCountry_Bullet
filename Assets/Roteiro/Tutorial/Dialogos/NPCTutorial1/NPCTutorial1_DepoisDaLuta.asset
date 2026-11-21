@@ -16,7 +16,7 @@ MonoBehaviour:
   - tipo: 0
     quem: 0
     personagem: ""
-    texto: "Oxe! Três meses esse traste aí, e tu resolveu num piscar de olho. Boa pontaria pra um homem de um braço só."
+    texto: "Oxe! Três meses esses trastes na estrada, e tu resolveu num piscar de olho. Boa pontaria pra um homem de um braço só."
   - tipo: 0
     quem: 1
     personagem: ""
@@ -32,5 +32,5 @@ MonoBehaviour:
   - tipo: 0
     quem: 0
     personagem: ""
-    texto: "No fim da estrada. Mas antes de sair por aí se matando, fala com o Véio Bento, na praça. Ele trabalhou lá dentro e sabe das coisas."
+    texto: "No fim da estrada, onde tá aquela torre. Mas antes de sair por aí se matando, segue a estrada em frente até o parque, aquele do carrossel velho. O Véio Bento vive sentado por lá. Ele trabalhou lá dentro e sabe das coisas."
   sortearUmaFala: 0

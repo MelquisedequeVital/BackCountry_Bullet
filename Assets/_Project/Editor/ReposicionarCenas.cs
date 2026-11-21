@@ -47,21 +47,14 @@ namespace BackcountryBullet.EditorTools
             // Cena 1 — robôs azuis na estrada, a ~35 m da janela do bar
             new Lugar("InimigoTutorial1_A", 62f, 2f, Olhar.ParaQuemVem),
             new Lugar("InimigoTutorial1_B", 68f, -2f, Olhar.ParaQuemVem),
-            // Cena 2 — praça
+            // Cena 2 — praça. O Véio Bento e os moradores ficam no parque (CenarioSetup), ao lado da estrada.
             new Lugar("PontoDeRetorno_Praca", 88f, 0f, Olhar.ParaATorre),
-            new Lugar("NPCTutorial2", 104f, 6f, Olhar.ParaQuemVem),
-            new Lugar("NPCMorador_1", 98f, 8f, Olhar.ParaAEstrada),
-            new Lugar("NPCMorador_2", 110f, 9f, Olhar.ParaAEstrada),
-            new Lugar("NPCMorador_3", 106f, -8f, Olhar.ParaAEstrada),
             new Lugar("InimigoTutorial2_ZonaAlerta", 118f, 0f, Olhar.ParaATorre),
             new Lugar("InimigoTutorial2_A", 136f, -6f, Olhar.ParaQuemVem),
             new Lugar("InimigoTutorial2_B", 137f, 0f, Olhar.ParaQuemVem),
             new Lugar("InimigoTutorial2_C", 136f, 6f, Olhar.ParaQuemVem),
-            // Cena 3 — portão
-            new Lugar("PontoDeRetorno_Portao", 160f, 0f, Olhar.ParaATorre),
-            new Lugar("NPCTutorial3", 172f, 6f, Olhar.ParaQuemVem),
-            new Lugar("InimigoTutorial3_ZonaAlerta", 183f, 0f, Olhar.ParaATorre),
-            new Lugar("InimigoTutorial3", 201f, 0f, Olhar.ParaQuemVem),
+            // Cena 3 — portão da NimbusCorp: quem posiciona é o CenarioSetup (Dona Socorro na frente da casa
+            // assombrada, barricadas, portal na entrada do datacenter e o robô laranja lá dentro).
         };
 
         // Largura das caixas que precisam cobrir a estrada de lado a lado
@@ -101,7 +94,7 @@ namespace BackcountryBullet.EditorTools
             var layout = Achar(cena, CaatingaLayoutSettings.LayoutRootName);
             var estrada = layout != null ? layout.transform.Find(CaatingaLayoutSettings.EstradaName) : null;
             var pontos = RoadPath.Sample(RoadPath.GetControlPoints(estrada), 0.5f);
-            var terreno = Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None).FirstOrDefault(t => t.gameObject.scene == cena);
+            var terreno = Object.FindObjectsByType<Terrain>().FirstOrDefault(t => t.gameObject.scene == cena);
             var bar = Achar(cena, "Bar_ZeFerrugem");
             var jogador = Achar(cena, "Jogador");
             var seuZe = Achar(cena, "NPCTutorial1");

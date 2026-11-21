@@ -16,7 +16,7 @@ MonoBehaviour:
   - tipo: 0
     quem: 0
     personagem: ""
-    texto: "Valha-me Deus, tu derrubou o bicho do Coronel! Faz tempo que ninguém tinha essa coragem."
+    texto: "Valha-me Deus, tu derrubou os bichos do Coronel! Faz tempo que ninguém tinha essa coragem. Esse parque aqui era cheio de menino, sabia? Hoje só sobrou o carrossel enferrujado."
   - tipo: 0
     quem: 1
     personagem: ""
@@ -40,7 +40,7 @@ MonoBehaviour:
   - tipo: 0
     quem: 0
     personagem: ""
-    texto: "Na torre de resfriamento, no fim da estrada. Mas no caminho tem outro bicho dele, um roxo. Esse não briga de perto, não: joga bola de energia. Bola daquela não se segura com o peito. Pula pro lado, sem largar a espingarda."
+    texto: "Naquela torre alta, lá no fim da estrada. Mas logo ali na frente, saindo do parque, tem mais bicho dele, uns roxos. Esses não brigam de perto, não: jogam bola de energia. Bola daquela não se segura com o peito. Pula pro lado, sem largar a espingarda."
   - tipo: 1
     quem: 0
     personagem: ""

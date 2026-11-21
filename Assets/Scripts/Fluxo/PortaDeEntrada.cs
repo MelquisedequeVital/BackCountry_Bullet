@@ -73,7 +73,7 @@ public class PortaDeEntrada : MonoBehaviour
 
         // Avisa as câmeras que seguem o jogador, para elas pularem junto em vez de "voarem" até lá
         Vector3 delta = jogador.position - antes;
-        foreach (var cam in FindObjectsByType<CinemachineCamera>(FindObjectsSortMode.None))
+        foreach (var cam in FindObjectsByType<CinemachineCamera>())
         {
             Transform alvo = cam.Follow != null ? cam.Follow : cam.LookAt;
             if (alvo != null && alvo.IsChildOf(jogador)) CinemachineCore.OnTargetObjectWarped(alvo, delta);

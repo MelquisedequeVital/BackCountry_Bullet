@@ -45,15 +45,21 @@ namespace BackcountryBullet.EditorTools
         // O arco atravessa a estrada na entrada da vila. Se ele já estiver na cena (ex.: movido à mão), fica onde está;
         // senão vai para SDoArco. As casas começam um pouco depois dele.
         const float SDoArco = 2f;
-        const float CasasDepoisDoArco = 8f, SFim = 212f; // trecho da estrada que tem casas em volta
-        const int Grupos = 15;                         // grupinhos de casas
-        const int CasasPorGrupoMin = 2, CasasPorGrupoMax = 4;
-        const float RaioDoGrupo = 24f;                 // quão espalhadas ficam as casas de um grupo (m)
-        const float LadoMin = 15f, LadoMax = 60f;      // distância do meio do grupo até a estrada (m)
-        const int CarrosNaEstrada = 3, CarrosNasCasas = 4, Bicicletas = 10;
+        const float CasasDepoisDoArco = 8f;
+        // A ÁREA DA VILA: do arco até VilaFim (m na estrada), com LarguraDaVila para cada lado da estrada
+        // (borda irregular). Dentro: chão de terra batida, mato ralo e as casas. Fora: caatinga fechada.
+        const float VilaFim = 200f;
+        const float LarguraMedia = 60f, LarguraVariacao = 15f, BordaDaVila = 10f;
+        const float ChaoBatido = 0.8f;                 // quanto do chão vira terra batida (0 a 1)
+        const float MatoQueSai = 0.85f;                // quanto do mato/árvore some dentro da vila (0 a 1)
+        const int Grupos = 24;                         // grupinhos de casas
+        const int CasasPorGrupoMin = 2, CasasPorGrupoMax = 5;
+        const float RaioDoGrupo = 28f;                 // quão espalhadas ficam as casas de um grupo (m)
+        const float LadoMin = 15f;                     // distância mínima do meio do grupo até a estrada (m)
+        const int CarrosNaEstrada = 4, CarrosNasCasas = 6, Bicicletas = 14;
         const int MaxCapelas = 2;
         // A casa assombrada (só uma) fica perto do datacenter, à esquerda do fim da estrada
-        const float SAssombrada = 222f, LadoAssombrada = -30f;
+        const float SAssombrada = 222f, LadoAssombrada = -17f; // perto da estrada: a Dona Socorro fica na frente e chama quem passa
 
         static readonly (string modelo, float peso)[] TiposDeCasa =
         {
@@ -73,7 +79,8 @@ namespace BackcountryBullet.EditorTools
         // Personagens e marcadores que precisam de espaço em volta
         static readonly string[] Protegidos =
         {
-            "Jogador", "NPCTutorial1", "NPCTutorial1_ZonaJanela", "NPCTutorial2", "NPCTutorial3",
+            // (a Dona Socorro não entra: ela fica de propósito na frente da casa assombrada)
+            "Jogador", "NPCTutorial1", "NPCTutorial1_ZonaJanela", "NPCTutorial2",
             "NPCMorador_1", "NPCMorador_2", "NPCMorador_3", "InimigoTutorial1_A", "InimigoTutorial1_B",
             "InimigoTutorial2_A", "InimigoTutorial2_B", "InimigoTutorial2_C", "InimigoTutorial3",
             "InimigoTutorial2_ZonaAlerta", "InimigoTutorial3_ZonaAlerta", "PontoDeRetorno_Praca", "PontoDeRetorno_Portao",
@@ -83,6 +90,14 @@ namespace BackcountryBullet.EditorTools
         {
             EditorApplication.delayCall += () =>
             {
+                // uma vez: repinta o chão da vila e a estrada (a estrada tinha sumido debaixo da terra batida)
+                const string chaveChao = "BackCountry.Vila.ChaoComEstrada.v1";
+                var cenaAberta = SceneManager.GetSceneByPath(CaminhoCena);
+                if (!EditorPrefs.GetBool(chaveChao, false) && cenaAberta.isLoaded && Achar(cenaAberta, NomeRaiz) != null)
+                {
+                    RepintarChao(cenaAberta);
+                    EditorPrefs.SetBool(chaveChao, true);
+                }
                 if (!Modelos.All(m => File.Exists($"{Pasta}/{m}/{m}.fbx"))) return;
                 // Versão do layout: quando muda, refaz os materiais/prefabs e gera a vila de novo (uma vez por máquina)
                 const string chave = "BackCountry.Vila.Versao";
@@ -184,6 +199,9 @@ namespace BackcountryBullet.EditorTools
             public System.Random rng; public GameObject raiz;
             public List<Vector3> protegidos; public Bounds? bar; public Rect datacenter;
             public (Vector3 a, Vector3 b)? corredor;
+            public readonly List<Bounds> reservas = new(); // ex.: o parque
+            public (float ini, float fim) limite;          // começo e fim da vila na estrada (m)
+            public List<(Vector3 p, float s)> grossa;      // a estrada amostrada a cada ~2 m (para as contas da área)
             public readonly List<(Vector3 c, float r)> ocupados = new();
             public readonly List<(Vector3 c, Quaternion giro, Vector3 meia, bool aplainar)> limpar = new();
             public readonly List<(GameObject go, float raio)> casas = new();
@@ -198,7 +216,7 @@ namespace BackcountryBullet.EditorTools
             var estrada = layout != null ? layout.transform.Find(CaatingaLayoutSettings.EstradaName) : null;
             var x = new Ctx { cena = cena, rng = new System.Random(Semente) };
             x.pontos = RoadPath.Sample(RoadPath.GetControlPoints(estrada), 0.5f);
-            x.terreno = Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None).FirstOrDefault(t => t.gameObject.scene == cena);
+            x.terreno = Object.FindObjectsByType<Terrain>().FirstOrDefault(t => t.gameObject.scene == cena);
             if (x.pontos.Count < 2 || x.terreno == null) { Debug.LogWarning("Vila: faltou a Estrada ou o Terrain na Caatinga."); return; }
             bool estavaSuja = cena.isDirty;
             x.acum = Acumulado(x.pontos);
@@ -239,6 +257,15 @@ namespace BackcountryBullet.EditorTools
             float SInicio = sArco + CasasDepoisDoArco;
 
             // corredor entre a janela do bar e os robôs azuis: nada de casa no meio (o jogador vê os robôs pela janela)
+            // áreas reservadas por outras ferramentas (o parque da praça): casa nenhuma em cima
+            foreach (var nome in new[] { "Parque_Vila" })
+            {
+                var area = Achar(cena, nome);
+                if (area == null || area.GetComponentsInChildren<Renderer>().Length == 0) continue;
+                var b = Limites(area); b.Expand(new Vector3(8f, 0f, 8f));
+                x.reservas.Add(b);
+            }
+
             var roboAzul = Achar(cena, "InimigoTutorial1_A");
             if (x.bar.HasValue && roboAzul != null) x.corredor = (x.bar.Value.center, roboAzul.transform.position);
 
@@ -257,11 +284,16 @@ namespace BackcountryBullet.EditorTools
                 if (!ok) Debug.LogWarning("Vila: não achei lugar para a casa assombrada perto do datacenter.");
             }
 
-            // 3) grupinhos de casas no meio do mato, dos dois lados, só depois do arco
+            // 3) a área da vila: chão de terra batida e mato ralo dentro dela (fora continua a caatinga fechada)
+            x.limite = (sArco - 4f, VilaFim);
+            DemarcarVila(x);
+
+            // 4) grupinhos de casas espalhados por toda a área da vila, dos dois lados da estrada
             for (int g = 0; g < Grupos; g++)
             {
-                float s = Mathf.Lerp(SInicio, SFim, (g + x.R(0.15f, 0.85f)) / Grupos);
-                float lado = (g % 2 == 0 ? 1f : -1f) * (x.rng.NextDouble() < 0.25 ? -1f : 1f) * x.R(LadoMin, LadoMax);
+                float s = Mathf.Lerp(SInicio, VilaFim - 6f, (g + x.R(0.1f, 0.9f)) / Grupos);
+                float largura = LarguraDaVila(s);
+                float lado = (g % 2 == 0 ? 1f : -1f) * (x.rng.NextDouble() < 0.3 ? -1f : 1f) * x.R(LadoMin, Mathf.Max(LadoMin + 2f, largura - 10f));
                 Vector3 frente = Tangente(x.pontos, x.acum, s), dir = Vector3.Cross(Vector3.up, frente).normalized;
                 Vector3 centro = NaEstrada(x.pontos, x.acum, s) + dir * lado;
                 int n = x.rng.Next(CasasPorGrupoMin, CasasPorGrupoMax + 1);
@@ -269,10 +301,11 @@ namespace BackcountryBullet.EditorTools
                 {
                     string modelo = SortearCasa(x);
                     float escala = x.R(0.85f, 1.15f), raio = Raio(modelo, escala);
-                    for (int t = 0; t < 14; t++)
+                    for (int t = 0; t < 16; t++)
                     {
                         Vector2 d = Random2(x) * RaioDoGrupo;
                         Vector3 p = centro + new Vector3(d.x, 0f, d.y);
+                        if (PesoDaVila(x, p) < 0.75f) continue;     // casa só dentro da vila
                         if (!Valido(x, p, raio, 7f)) continue;
                         // a maioria olha mais ou menos para a estrada; umas ficam tortas, de qualquer jeito
                         Quaternion giro = x.rng.NextDouble() < 0.25 ? Quaternion.Euler(0f, x.R(0f, 360f), 0f) : GiroParaEstrada(x, p, 50f);
@@ -283,11 +316,11 @@ namespace BackcountryBullet.EditorTools
                 }
             }
 
-            // 4) carros: alguns largados na beira da estrada, outros no quintal das casas
+            // 5) carros: alguns largados na beira da estrada, outros no quintal das casas
             for (int i = 0; i < CarrosNaEstrada; i++)
                 for (int t = 0; t < 12; t++)
                 {
-                    float s = x.R(SInicio, SFim), lado = (x.rng.NextDouble() < 0.5 ? -1f : 1f) * x.R(5f, 9f);
+                    float s = x.R(SInicio, VilaFim), lado = (x.rng.NextDouble() < 0.5 ? -1f : 1f) * x.R(5f, 9f);
                     Vector3 frente = Tangente(x.pontos, x.acum, s);
                     Vector3 p = NaEstrada(x.pontos, x.acum, s) + Vector3.Cross(Vector3.up, frente).normalized * lado;
                     if (!Valido(x, p, Raio("Carro_Velho", 1f), 3.6f)) continue;
@@ -310,6 +343,205 @@ namespace BackcountryBullet.EditorTools
             Debug.Log($"Vila: {x.ocupados.Count} objetos colocados depois do arco ({removidos} plantas/objetos tirados de baixo deles): " +
                       string.Join(", ", x.contagem.Select(kv => $"{kv.Value}x {kv.Key}")) + ". " +
                       (estavaSuja ? "Salve a cena com Ctrl+S. " : "Cena salva. ") + "Refaça o Bake do NavMesh.");
+        }
+
+        // =====================================================================
+        // Área da vila
+        // =====================================================================
+
+        static float LarguraDaVila(float s) =>
+            LarguraMedia + (Mathf.PerlinNoise(s * 0.018f, 3.7f) - 0.5f) * 2f * LarguraVariacao;
+
+        /// <summary>1 dentro da vila, 0 fora, com uma borda suave e irregular de BordaDaVila metros.</summary>
+        static float PesoDaVila(Ctx x, Vector3 p)
+        {
+            if (x.grossa == null)
+            {
+                x.grossa = new List<(Vector3, float)>();
+                for (int i = 0; i < x.pontos.Count; i += 4) x.grossa.Add((x.pontos[i], x.acum[i]));
+            }
+            float melhor = float.MaxValue, s = 0f;
+            foreach (var (q, sq) in x.grossa)
+            {
+                float d2 = (q.x - p.x) * (q.x - p.x) + (q.z - p.z) * (q.z - p.z);
+                if (d2 < melhor) { melhor = d2; s = sq; }
+            }
+            float d = Mathf.Sqrt(melhor);
+            float foraDoLado = d - LarguraDaVila(s);
+            float foraDaPonta = Mathf.Max(x.limite.ini - s, s - x.limite.fim) * 2.5f; // nas pontas a vila acaba mais rápido
+            float fora = Mathf.Max(foraDoLado, foraDaPonta) + (Mathf.PerlinNoise(p.x * 0.045f, p.z * 0.045f) - 0.5f) * 14f;
+            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-BordaDaVila * 0.5f, BordaDaVila * 0.5f, fora));
+        }
+
+        /// <summary>Pinta o chão da vila de terra batida e tira a maior parte do mato de dentro dela.</summary>
+        const float MeiaEstrada = 3f, Acostamento = 2.5f; // iguais ao CaatingaLayout / CaatingaPaint
+
+        /// <summary>
+        /// Chão da vila: terra VERMELHA com manchas de terra batida e cascalho (a mesma terra batida da estrada
+        /// em tudo deixava a estrada invisível). Depois repinta a estrada por cima — miolo de terra batida e
+        /// acostamento de cascalho, como o TerrainPainter faz — para ela se destacar dentro da vila.
+        /// </summary>
+        static void PintarChaoDaVila(Ctx x, float minX, float maxX, float minZ, float maxZ)
+        {
+            var td = x.terreno.terrainData;
+            Vector3 origem = x.terreno.transform.position, tam = td.size;
+            var camadas = td.terrainLayers;
+            int Indice(string parte) => System.Array.FindIndex(camadas, l => l != null && l.name.Contains(parte));
+            int batida = Indice("Batida"), cascalho = Indice("Cascalho"), vermelha = Indice("Vermelha");
+            if (batida < 0) return;
+            if (vermelha < 0) vermelha = batida;
+
+            int res = td.alphamapResolution, n = camadas.Length;
+            int ax0 = Mathf.Clamp(Mathf.FloorToInt((minX - origem.x) / tam.x * res), 0, res - 1);
+            int az0 = Mathf.Clamp(Mathf.FloorToInt((minZ - origem.z) / tam.z * res), 0, res - 1);
+            int ax1 = Mathf.Clamp(Mathf.CeilToInt((maxX - origem.x) / tam.x * res), 0, res - 1);
+            int az1 = Mathf.Clamp(Mathf.CeilToInt((maxZ - origem.z) / tam.z * res), 0, res - 1);
+            var mapa = td.GetAlphamaps(ax0, az0, ax1 - ax0 + 1, az1 - az0 + 1);
+            var alvo = new float[n];
+
+            void Sobrepor(int z, int xx, int camada, float quanto)
+            {
+                if (quanto <= 0f || camada < 0) return;
+                for (int c = 0; c < n; c++) mapa[z, xx, c] *= 1f - quanto;
+                mapa[z, xx, camada] += quanto;
+            }
+
+            for (int z = 0; z < mapa.GetLength(0); z++)
+                for (int xx = 0; xx < mapa.GetLength(1); xx++)
+                {
+                    var p = new Vector3(origem.x + (ax0 + xx + 0.5f) / res * tam.x, 0f, origem.z + (az0 + z + 0.5f) / res * tam.z);
+                    float w = PesoDaVila(x, p);
+                    if (w > 0.001f)
+                    {
+                        // terra vermelha com manchas de terra batida e de cascalho
+                        System.Array.Clear(alvo, 0, n);
+                        float mancha = Mathf.PerlinNoise(p.x * 0.07f + 11f, p.z * 0.07f + 7f);
+                        float bat = Mathf.Clamp01(0.25f + (mancha - 0.5f) * 0.9f);
+                        float cas = cascalho >= 0 && Mathf.PerlinNoise(p.x * 0.15f + 40f, p.z * 0.15f) > 0.7f ? 0.35f : 0f;
+                        alvo[vermelha] += 1f - bat - cas; alvo[batida] += bat; if (cascalho >= 0) alvo[cascalho] += cas;
+                        float a = w * ChaoBatido;
+                        for (int c = 0; c < n; c++) mapa[z, xx, c] = mapa[z, xx, c] * (1f - a) + alvo[c] * a;
+                    }
+                    // a estrada por cima (dentro da caixa da vila)
+                    float d = DistanciaDaEstrada(x, p) + (Mathf.PerlinNoise(p.x * 0.25f, p.z * 0.25f) - 0.5f) * 1.2f;
+                    if (d < MeiaEstrada + Acostamento + 1f)
+                    {
+                        Sobrepor(z, xx, cascalho, (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(MeiaEstrada, MeiaEstrada + Acostamento, d))) * 0.55f);
+                        Sobrepor(z, xx, batida, 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(MeiaEstrada - 0.6f, MeiaEstrada + 0.6f, d)));
+                    }
+                    float soma = 0f;
+                    for (int c = 0; c < n; c++) soma += mapa[z, xx, c];
+                    if (soma > 0f) for (int c = 0; c < n; c++) mapa[z, xx, c] /= soma;
+                }
+            td.SetAlphamaps(ax0, az0, mapa);
+        }
+
+        /// <summary>Distância (no chão) até o meio da estrada: acha o trecho perto pela amostra grossa e refina.</summary>
+        static float DistanciaDaEstrada(Ctx x, Vector3 p)
+        {
+            PesoDaVila(x, p); // garante a amostra grossa
+            int melhor = 0; float m2 = float.MaxValue;
+            for (int i = 0; i < x.grossa.Count; i++)
+            {
+                var q = x.grossa[i].p; float d2 = (q.x - p.x) * (q.x - p.x) + (q.z - p.z) * (q.z - p.z);
+                if (d2 < m2) { m2 = d2; melhor = i; }
+            }
+            int ini = Mathf.Max(1, melhor * 4 - 10), fim = Mathf.Min(x.pontos.Count - 1, melhor * 4 + 10);
+            float best = float.MaxValue;
+            var pp = new Vector2(p.x, p.z);
+            for (int i = ini; i <= fim; i++)
+            {
+                var a = new Vector2(x.pontos[i - 1].x, x.pontos[i - 1].z); var b = new Vector2(x.pontos[i].x, x.pontos[i].z);
+                var ab = b - a; float t = ab.sqrMagnitude > 0f ? Mathf.Clamp01(Vector2.Dot(pp - a, ab) / ab.sqrMagnitude) : 0f;
+                best = Mathf.Min(best, Vector2.Distance(pp, a + ab * t));
+            }
+            return best;
+        }
+
+        /// <summary>Só repinta o chão da vila e a estrada (sem mexer em casas nem no mato).</summary>
+        internal static void RepintarChao(Scene cena)
+        {
+            var layout = Achar(cena, CaatingaLayoutSettings.LayoutRootName);
+            var estrada = layout != null ? layout.transform.Find(CaatingaLayoutSettings.EstradaName) : null;
+            var x = new Ctx { cena = cena, rng = new System.Random(Semente) };
+            x.pontos = RoadPath.Sample(RoadPath.GetControlPoints(estrada), 0.5f);
+            x.terreno = Object.FindObjectsByType<Terrain>().FirstOrDefault(t => t.gameObject.scene == cena);
+            if (x.pontos.Count < 2 || x.terreno == null) return;
+            x.acum = Acumulado(x.pontos);
+            float sArco = SDoArco;
+            var arco = Achar(cena, "Arco_Entrada_01");
+            if (arco != null)
+            {
+                int i = Enumerable.Range(0, x.pontos.Count).OrderBy(k => Plano(x.pontos[k] - arco.transform.position).sqrMagnitude).First();
+                sArco = x.acum[i];
+            }
+            x.limite = (sArco - 4f, VilaFim);
+            var naVila = x.pontos.Where((q, i) => x.acum[i] >= x.limite.ini - 30f && x.acum[i] <= x.limite.fim + 30f).ToList();
+            float m = LarguraMedia + LarguraVariacao + BordaDaVila + 15f;
+            Undo.RegisterCompleteObjectUndo(x.terreno.terrainData, "Repintar chão da vila");
+            PintarChaoDaVila(x, naVila.Min(q => q.x) - m, naVila.Max(q => q.x) + m, naVila.Min(q => q.z) - m, naVila.Max(q => q.z) + m);
+            x.terreno.Flush();
+            EditorUtility.SetDirty(x.terreno.terrainData);
+            AssetDatabase.SaveAssets();
+            Debug.Log("Vila: chão da vila repintado (terra vermelha com manchas) e a estrada repintada por cima — ela volta a aparecer.");
+        }
+
+        [MenuItem("BackCountry/Vila/Repintar o chão da vila e a estrada")]
+        static void MenuRepintar()
+        {
+            var cena = SceneManager.GetSceneByPath(CaminhoCena);
+            if (cena.isLoaded) RepintarChao(cena);
+        }
+
+        static void DemarcarVila(Ctx x)
+        {
+            var td = x.terreno.terrainData;
+            Vector3 origem = x.terreno.transform.position, tam = td.size;
+            Undo.RegisterCompleteObjectUndo(td, "Gerar vila");
+
+            // caixa da vila (para não varrer o terreno inteiro)
+            var naVila = x.pontos.Where((q, i) => x.acum[i] >= x.limite.ini - 30f && x.acum[i] <= x.limite.fim + 30f).ToList();
+            if (naVila.Count == 0) return;
+            float m = LarguraMedia + LarguraVariacao + BordaDaVila + 15f;
+            float minX = naVila.Min(q => q.x) - m, maxX = naVila.Max(q => q.x) + m, minZ = naVila.Min(q => q.z) - m, maxZ = naVila.Max(q => q.z) + m;
+
+            PintarChaoDaVila(x, minX, maxX, minZ, maxZ);
+
+            // --- árvores: quase todas saem de dentro da vila (sobra uma aqui e outra ali) ---
+            var arvores = td.treeInstances;
+            var ficam = arvores.Where(t =>
+            {
+                Vector3 p = origem + Vector3.Scale(t.position, tam);
+                if (p.x < minX || p.x > maxX || p.z < minZ || p.z > maxZ) return true;
+                float w = PesoDaVila(x, p);
+                float sorte = Mathf.Abs(Mathf.Sin(p.x * 12.9898f + p.z * 78.233f) * 43758.5453f) % 1f; // sempre igual para a mesma árvore
+                return sorte >= w * MatoQueSai;
+            }).ToArray();
+            int tiradas = arvores.Length - ficam.Length;
+            td.treeInstances = ficam;
+
+            // --- capim: bem mais ralo dentro da vila ---
+            int dres = td.detailResolution;
+            int dx0 = Mathf.Clamp(Mathf.FloorToInt((minX - origem.x) / tam.x * dres), 0, dres - 1);
+            int dz0 = Mathf.Clamp(Mathf.FloorToInt((minZ - origem.z) / tam.z * dres), 0, dres - 1);
+            int dx1 = Mathf.Clamp(Mathf.CeilToInt((maxX - origem.x) / tam.x * dres), 0, dres - 1);
+            int dz1 = Mathf.Clamp(Mathf.CeilToInt((maxZ - origem.z) / tam.z * dres), 0, dres - 1);
+            var pesos = new float[dz1 - dz0 + 1, dx1 - dx0 + 1];
+            for (int z = 0; z < pesos.GetLength(0); z++)
+                for (int xx = 0; xx < pesos.GetLength(1); xx++)
+                    pesos[z, xx] = PesoDaVila(x, new Vector3(origem.x + (dx0 + xx + 0.5f) / dres * tam.x, 0f, origem.z + (dz0 + z + 0.5f) / dres * tam.z));
+            for (int camada = 0; camada < td.detailPrototypes.Length; camada++)
+            {
+                var mapa = td.GetDetailLayer(dx0, dz0, dx1 - dx0 + 1, dz1 - dz0 + 1, camada);
+                for (int z = 0; z < mapa.GetLength(0); z++)
+                    for (int xx = 0; xx < mapa.GetLength(1); xx++)
+                        if (mapa[z, xx] > 0) mapa[z, xx] = Mathf.FloorToInt(mapa[z, xx] * (1f - pesos[z, xx] * MatoQueSai));
+                td.SetDetailLayer(dx0, dz0, camada, mapa);
+            }
+            x.terreno.Flush();
+            EditorUtility.SetDirty(td);
+            Debug.Log($"Vila: área demarcada (estrada de {x.limite.ini:0} a {x.limite.fim:0} m, ~{LarguraMedia:0} m para cada lado): " +
+                      $"chão de terra batida e {tiradas} árvores tiradas de dentro.");
         }
 
         static string SortearCasa(Ctx x)
@@ -409,6 +641,8 @@ namespace BackcountryBullet.EditorTools
                 if (Plano(b.ClosestPoint(new Vector3(p.x, b.center.y, p.z)) - p).magnitude < raio) return false;
             }
             foreach (var (c, r) in x.ocupados) if (Plano(p - c).magnitude < raio + r + folga) return false;
+            foreach (var b in x.reservas)
+                if (Plano(b.ClosestPoint(new Vector3(p.x, b.center.y, p.z)) - p).magnitude < raio) return false;
             if (x.corredor.HasValue)
             {
                 Vector3 a = Plano(x.corredor.Value.a), b = Plano(x.corredor.Value.b), q = Plano(p);
@@ -429,7 +663,7 @@ namespace BackcountryBullet.EditorTools
         // Terreno e vegetação
         // =====================================================================
 
-        static int LimparEAplainar(Scene cena, Terrain terreno, List<(Vector3 c, Quaternion giro, Vector3 meia, bool aplainar)> areas)
+        internal static int LimparEAplainar(Scene cena, Terrain terreno, List<(Vector3 c, Quaternion giro, Vector3 meia, bool aplainar)> areas)
         {
             var td = terreno.terrainData;
             Vector3 origem = terreno.transform.position, tam = td.size;
@@ -520,7 +754,7 @@ namespace BackcountryBullet.EditorTools
             return min;
         }
 
-        static Bounds LimitesDoPrefab(GameObject prefab)
+        internal static Bounds LimitesDoPrefab(GameObject prefab)
         {
             var rs = prefab.GetComponentsInChildren<MeshFilter>(true).Where(m => m.sharedMesh != null).ToList();
             var b = new Bounds(Vector3.zero, Vector3.zero); bool primeiro = true;

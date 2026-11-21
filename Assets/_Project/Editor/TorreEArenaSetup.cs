@@ -40,6 +40,7 @@ namespace BackcountryBullet.EditorTools
                     AssetDatabase.LoadAssetAtPath<GameObject>(PrefabArena) != null)
                 {
                     FecharGalpao(); // galpões criados antes de existir o fechamento
+                    TrocarPortaDaTorre(); // torres criadas com a porta azul antiga
                     return;
                 }
                 if (AssetDatabase.LoadAssetAtPath<GameObject>(PastaEnv + "/Torre/Torre_NimbusCorp.fbx") == null) return;
@@ -190,17 +191,93 @@ namespace BackcountryBullet.EditorTools
             return mat;
         }
 
-        static Material MaterialDaPorta()
+        static Material MaterialDaPorta(string nome, Color cor, float metalico, float suavidade, float brilho = 0f)
         {
-            string caminho = PastaEnv + "/Torre/Materiais/TORRE_PortaDeLuz.mat";
+            string caminho = $"{PastaEnv}/Torre/Materiais/TORRE_{nome}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(caminho);
             if (mat == null) { mat = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(mat, caminho); }
-            mat.SetColor("_BaseColor", new Color(0.1f, 0.8f, 1f));
-            mat.SetColor("_EmissionColor", new Color(0.1f, 0.8f, 1f) * 4f);
-            mat.EnableKeyword("_EMISSION");
-            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            mat.SetColor("_BaseColor", cor);
+            mat.SetFloat("_Metallic", metalico);
+            mat.SetFloat("_Smoothness", suavidade);
+            if (brilho > 0f)
+            {
+                mat.SetColor("_EmissionColor", cor * brilho);
+                mat.EnableKeyword("_EMISSION");
+                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            }
+            else
+            {
+                mat.SetColor("_EmissionColor", Color.black);
+                mat.DisableKeyword("_EMISSION");
+            }
             EditorUtility.SetDirty(mat);
             return mat;
+        }
+
+        /// <summary>
+        /// Porta discreta na fachada da torre: batentes de metal escuro, duas folhas de vidro fumê,
+        /// puxadores, soleira de concreto e só um filete de luz fria em cima (dá para achar sem chamar atenção).
+        /// </summary>
+        static void MontarPortaSutil(Transform entrada)
+        {
+            var metal = MaterialDaPorta("PortaMetal", new Color(0.09f, 0.1f, 0.11f), 0.8f, 0.45f);
+            var vidro = MaterialDaPorta("PortaVidro", new Color(0.04f, 0.055f, 0.07f), 0.3f, 0.92f);
+            var puxador = MaterialDaPorta("PortaPuxador", new Color(0.55f, 0.57f, 0.6f), 1f, 0.7f);
+            var concreto = MaterialDaPorta("PortaSoleira", new Color(0.36f, 0.35f, 0.33f), 0f, 0.15f);
+            var filete = MaterialDaPorta("PortaFilete", new Color(0.8f, 0.9f, 1f), 0f, 0.5f, 2.2f);
+
+            var porta = new GameObject("Porta").transform;
+            porta.SetParent(entrada, false);
+            void Peca(string nome, Vector3 pos, Vector3 tam, Material m)
+            {
+                var c = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                c.name = nome;
+                Object.DestroyImmediate(c.GetComponent<Collider>());
+                c.transform.SetParent(porta, false);
+                c.transform.localPosition = pos; c.transform.localScale = tam;
+                c.GetComponent<MeshRenderer>().sharedMaterial = m;
+            }
+            // (z para dentro, na direção da fachada)
+            Peca("Soleira", new Vector3(0f, 0.05f, 1.2f), new Vector3(4.4f, 0.1f, 1.8f), concreto);
+            Peca("Batente_E", new Vector3(-1.75f, 1.85f, 1.85f), new Vector3(0.3f, 3.7f, 0.35f), metal);
+            Peca("Batente_D", new Vector3(1.75f, 1.85f, 1.85f), new Vector3(0.3f, 3.7f, 0.35f), metal);
+            Peca("Verga", new Vector3(0f, 3.8f, 1.85f), new Vector3(3.8f, 0.3f, 0.35f), metal);
+            Peca("Folha_E", new Vector3(-0.8f, 1.75f, 1.95f), new Vector3(1.55f, 3.4f, 0.08f), vidro);
+            Peca("Folha_D", new Vector3(0.8f, 1.75f, 1.95f), new Vector3(1.55f, 3.4f, 0.08f), vidro);
+            Peca("Puxador_E", new Vector3(-0.14f, 1.6f, 1.88f), new Vector3(0.05f, 0.9f, 0.05f), puxador);
+            Peca("Puxador_D", new Vector3(0.14f, 1.6f, 1.88f), new Vector3(0.05f, 0.9f, 0.05f), puxador);
+            Peca("Filete_De_Luz", new Vector3(0f, 4.02f, 1.78f), new Vector3(3.0f, 0.05f, 0.05f), filete);
+
+            var l = new GameObject("Luz").AddComponent<Light>();
+            l.transform.SetParent(entrada, false);
+            l.transform.localPosition = new Vector3(0f, 3.6f, 0.6f);
+            l.type = LightType.Point; l.color = new Color(0.85f, 0.92f, 1f); l.intensity = 0.9f; l.range = 6f;
+            l.shadows = LightShadows.None;
+        }
+
+        /// <summary>Torres criadas antes: troca a porta azul brilhante pela porta discreta (uma vez).</summary>
+        static void TrocarPortaDaTorre()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabTorre);
+            if (asset == null) return;
+            var entradaAsset = asset.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Entrada");
+            if (entradaAsset == null || entradaAsset.Find("PortaDeLuz") == null) return;
+
+            var raiz = PrefabUtility.LoadPrefabContents(PrefabTorre);
+            try
+            {
+                var entrada = raiz.GetComponentsInChildren<Transform>(true).First(t => t.name == "Entrada");
+                foreach (var n in new[] { "PortaDeLuz", "Luz" })
+                {
+                    var velho = entrada.Find(n);
+                    if (velho != null) Object.DestroyImmediate(velho.gameObject);
+                }
+                MontarPortaSutil(entrada);
+                PrefabUtility.SaveAsPrefabAsset(raiz, PrefabTorre);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(raiz); }
+            AssetDatabase.DeleteAsset(PastaEnv + "/Torre/Materiais/TORRE_PortaDeLuz.mat");
+            Debug.Log("Torre e Arena: a porta azul da torre virou uma porta discreta (vidro fumê, batentes escuros e um filete de luz).");
         }
 
         static void CriarPrefabTorre(GameObject fbx)
@@ -220,19 +297,7 @@ namespace BackcountryBullet.EditorTools
             porta.texto = "Entrar";
             porta.distancia = 4f;
 
-            var luz = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            luz.name = "PortaDeLuz";
-            Object.DestroyImmediate(luz.GetComponent<Collider>());
-            luz.transform.SetParent(entrada.transform, false);
-            luz.transform.localPosition = new Vector3(0f, 2.5f, 1.6f);
-            luz.transform.localScale = new Vector3(3.5f, 5f, 0.3f);
-            luz.GetComponent<MeshRenderer>().sharedMaterial = MaterialDaPorta();
-
-            var ponto = new GameObject("Luz").AddComponent<Light>();
-            ponto.transform.SetParent(entrada.transform, false);
-            ponto.transform.localPosition = new Vector3(0f, 3f, 0f);
-            ponto.type = LightType.Point; ponto.color = new Color(0.2f, 0.85f, 1f); ponto.intensity = 3f; ponto.range = 10f;
-            ponto.shadows = LightShadows.None;
+            MontarPortaSutil(entrada.transform);
 
             PrefabUtility.SaveAsPrefabAsset(raiz, PrefabTorre);
             Object.DestroyImmediate(raiz);
@@ -428,7 +493,7 @@ namespace BackcountryBullet.EditorTools
             }
             bool estavaSuja = cena.isDirty;
             var grupo = Achar(cena, "Cena4_Torre");
-            var terreno = Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None).FirstOrDefault(t => t.gameObject.scene == cena);
+            var terreno = Object.FindObjectsByType<Terrain>().FirstOrDefault(t => t.gameObject.scene == cena);
 
             // ---------- Torre no datacenter, com a entrada virada para o fim da estrada ----------
             var torre = Achar(cena, "Torre_NimbusCorp");

@@ -1,0 +1,12 @@
+{
+ "PORTAL_Anel": {
+  "tex_cor": "Industria_Portal_Anel_Cor.jpg",
+  "tex_normal": "Industria_Portal_Anel_Normal.jpg",
+  "tex_metal": "Industria_Portal_Anel_MetalSuave.png"
+ },
+ "PORTAL_Caixa": {
+  "tex_cor": "Industria_Portal_Caixa_Cor.jpg",
+  "tex_normal": "Industria_Portal_Caixa_Normal.jpg",
+  "tex_metal": "Industria_Portal_Caixa_MetalSuave.png"
+ }
+}

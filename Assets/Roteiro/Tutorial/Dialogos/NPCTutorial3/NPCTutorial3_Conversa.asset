@@ -24,7 +24,7 @@ MonoBehaviour:
   - tipo: 0
     quem: 0
     personagem: ""
-    texto: "Eu também fui do cangaço, menino, faz muito tempo. Esse olho aqui eu deixei numa briga com a volante. Tu vai passar por esse portão?"
+    texto: "Eu também fui do cangaço, menino, faz muito tempo. Esse olho aqui eu deixei numa briga com a volante. E essa casa velha das luzes piscando é minha: a NimbusCorp puxou a energia da vila toda e deixou só o mau contato. Tu vai passar por aquele portão de lata e luz, lá depois das barricadas?"
   - tipo: 0
     quem: 1
     personagem: ""
@@ -32,7 +32,7 @@ MonoBehaviour:
   - tipo: 0
     quem: 0
     personagem: ""
-    texto: "Então presta atenção. Do outro lado tem o guarda laranja, o maior bicho da NimbusCorp. Chumbo de espingarda só arranha aquela lataria. E quando ele vem correndo, não tem pulo de lado que salve."
+    texto: "Então presta atenção. Eles fecharam tudo com sucata, carro velho e barricada. A única passagem é pelo meio da estrada. E do outro lado do portão, no pátio da torre, fica o guarda laranja, o maior bicho da NimbusCorp. Chumbo de espingarda só arranha aquela lataria. E quando ele vem correndo, não tem pulo de lado que salve."
   - tipo: 0
     quem: 1
     personagem: ""

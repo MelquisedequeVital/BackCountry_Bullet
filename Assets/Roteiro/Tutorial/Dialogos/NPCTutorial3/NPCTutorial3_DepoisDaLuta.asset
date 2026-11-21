@@ -24,5 +24,9 @@ MonoBehaviour:
   - tipo: 0
     quem: 0
     personagem: ""
-    texto: "Cuidado, menino. O Coronel não suja as mãos, não: lá na torre ele manda num robozão alto que só caixa d'água, de espada e tudo. Usa tudo que tu aprendeu hoje."
+    texto: "Cuidado, menino. A porta da torre fica bem na frente dela, no fim do pátio. Lá dentro o Coronel não suja as mãos, não: ele manda num robozão alto que só caixa d'água, de espada e tudo. Usa tudo que tu aprendeu hoje."
+  - tipo: 1
+    quem: 0
+    personagem: ""
+    texto: "Vá até a porta da torre e aperte <b>E</b> para entrar."
   sortearUmaFala: 0

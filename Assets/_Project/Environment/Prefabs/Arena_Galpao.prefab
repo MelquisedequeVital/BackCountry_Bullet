@@ -1104,6 +1104,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2791495391284954155}
   - component: {fileID: 2597953999008627461}
+  - component: {fileID: 6240917358812046337}
   m_Layer: 0
   m_Name: Arena_Galpao
   m_TagString: Untagged
@@ -1130,6 +1131,24 @@ Transform:
   - {fileID: 2254635889799376218}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6240917358812046337
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5479730735073491245}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ca9d11dd1c54c6ca9f81d5f38e4f382, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MusicaDoLugar
+  musica: {fileID: 8300000, guid: 772cae282c09b984b903ab7be9c79889, type: 3}
+  volume: 0.25
+  duracaoDoFade: 2.5
+  prioridade: 1
+  centro: {x: 0, y: 5, z: 0}
+  tamanho: {x: 96, y: 14, z: 35}
 --- !u!114 &2597953999008627461
 MonoBehaviour:
   m_ObjectHideFlags: 0

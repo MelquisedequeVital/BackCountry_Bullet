@@ -106,6 +106,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7455822345182206153}
+  - component: {fileID: 7301846225190463815}
   m_Layer: 0
   m_Name: Bar_ZeFerrugem
   m_TagString: Untagged
@@ -130,6 +131,23 @@ Transform:
   - {fileID: 926268123018853332}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7301846225190463815
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 674381009353580194}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ca9d11dd1c54c6ca9f81d5f38e4f382, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MusicaDoLugar
+  musica: {fileID: 8300000, guid: 43eb4780983492c439de483c9cb3d29d, type: 3}
+  volume: 0.15
+  duracaoDoFade: 1.5
+  centro: {x: -2.35, y: 1.4, z: -0.97}
+  tamanho: {x: 9.7, y: 3, z: 6.9}
 --- !u!1 &1275219315499851071
 GameObject:
   m_ObjectHideFlags: 0

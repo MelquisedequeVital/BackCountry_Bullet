@@ -15,7 +15,7 @@ public class SomDoRobo : MonoBehaviour
 
     [Header("Levar tiro")]
     public AudioClip somDeImpacto;
-    [Range(0f, 1f)] public float volumeDoImpacto = 0.12f;
+    [Range(0f, 1f)] public float volumeDoImpacto = 0.05f;
 
     [Header("Atirar (só o robô atirador)")]
     public AudioClip somDoDisparo;

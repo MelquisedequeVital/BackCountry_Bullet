@@ -33,6 +33,10 @@ public class NPC : MonoBehaviour
         [Tooltip("Só para \"Comecar Sozinha\": o jogador precisa estar a esta distância (m) do NPC. " +
                  "0 = em qualquer lugar (ex.: a fala depois do boss morrer).")]
         [Min(0f)] public float distanciaParaComecar;
+
+        [Tooltip("Dica (caixa amarela) que aparece quando o último inimigo da lista morre, chamando o jogador de volta. " +
+                 "{nome} vira o nome do NPC. Fica na tela até a próxima conversa. Vazio = sem dica.")]
+        [TextArea(2, 4)] public string dicaAoLiberar;
     }
 
     [Tooltip("Nome do personagem: aparece nas falas dele e no aviso \"[E] Falar com ...\". Mude aqui para renomear.")]
@@ -61,6 +65,7 @@ public class NPC : MonoBehaviour
     private int etapaAtual;
     private bool chamadoFeito;
     private bool jaFoiParaOPonto;
+    private bool esperandoALuta; // já conversou e ainda tem inimigo vivo: quando o último cair, mostra a dica
 
     void OnEnable() => todos.Add(this);
     void OnDisable() => todos.Remove(this);
@@ -100,18 +105,25 @@ public class NPC : MonoBehaviour
             if (!ehUmaEtapa) return;
             etapaAtual++;
             jaFoiParaOPonto = false;
+            esperandoALuta = false;
         });
     }
 
     private static bool EstaLiberada(Etapa etapa)
     {
-        if (etapa.exigirConversa != null && !CaixaDeDialogo.JaTocou(etapa.exigirConversa)) return false;
+        return ConversaExigidaJaAconteceu(etapa) && !TemInimigoVivo(etapa);
+    }
 
+    private static bool ConversaExigidaJaAconteceu(Etapa etapa) =>
+        etapa.exigirConversa == null || CaixaDeDialogo.JaTocou(etapa.exigirConversa);
+
+    private static bool TemInimigoVivo(Etapa etapa)
+    {
         foreach (Vida inimigo in etapa.liberarQuandoMorrerem)
         {
-            if (inimigo != null && inimigo.EstaVivo) return false; // ainda tem inimigo vivo
+            if (inimigo != null && inimigo.EstaVivo) return true;
         }
-        return true;
+        return false;
     }
 
     /// <summary>O NPC da cena que tem esta conversa na lista dele (ou nulo).</summary>
@@ -133,7 +145,18 @@ public class NPC : MonoBehaviour
     {
         if (etapaAtual >= conversas.Count) return;
         Etapa etapa = conversas[etapaAtual];
-        if (!EstaLiberada(etapa)) return;
+        if (!EstaLiberada(etapa))
+        {
+            // Só vale depois do pedido do NPC: quem mata os robôs antes de conversar não recebe "volte para falar"
+            if (etapaAtual > 0 && ConversaExigidaJaAconteceu(etapa)) esperandoALuta = true;
+            return;
+        }
+
+        if (esperandoALuta && !CaixaDeDialogo.EstaAberta)
+        {
+            esperandoALuta = false;
+            MostrarDicaDeVoltar(caixa, etapa);
+        }
 
         if (etapa.irParaOPonto != null && !jaFoiParaOPonto)
         {
@@ -145,6 +168,13 @@ public class NPC : MonoBehaviour
                               DistanciaAte(caixa.Jogador.position) <= etapa.distanciaParaComecar;
         if (etapa.comecarSozinha && pertoOBastante && caixa.JogadorPodeConversar && !CaixaDeDialogo.EstaAberta)
             Conversar();
+    }
+
+    private void MostrarDicaDeVoltar(CaixaDeDialogo caixa, Etapa etapa)
+    {
+        if (string.IsNullOrWhiteSpace(etapa.dicaAoLiberar)) return;
+        caixa.EsconderDica(); // tira as dicas antigas e o tempo delas: esta fica até a próxima conversa
+        caixa.AdicionarDica(etapa.dicaAoLiberar.Replace("{nome}", nome));
     }
 
     private void TentarChamarDeLonge(CaixaDeDialogo caixa)

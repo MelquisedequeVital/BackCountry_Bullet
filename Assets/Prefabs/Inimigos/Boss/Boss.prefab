@@ -1315,7 +1315,7 @@ MonoBehaviour:
   somDaBarragem: {fileID: 8300000, guid: 8a99e98afeac477bb550edc7f7b96288, type: 3}
   somDoAviso: {fileID: 8300000, guid: e49029e52d7c49ffa6cb145225255241, type: 3}
   somDoJetpack: {fileID: 8300000, guid: bede5128625b4823ba9935af955b91cf, type: 3}
-  volumeDosAtaques: 1
+  volumeDosAtaques: 0.4
   variacaoDeTom: 0.08
   estadoParado: Parado
   estadoAndar: Andar

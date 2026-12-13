@@ -1457,6 +1457,10 @@ PrefabInstance:
       propertyPath: FootstepAudioClips.Array.size
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4416926081852918490, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
+      propertyPath: FootstepAudioVolume
+      value: 0.15
+      objectReference: {fileID: 0}
     - target: {fileID: 3893294197879345259, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
       propertyPath: m_RootOrder
       value: 2
@@ -1712,8 +1716,8 @@ MonoBehaviour:
   - {fileID: 8300000, guid: b322a4e6a9f59b04a82a3336dde02871, type: 3}
   - {fileID: 8300000, guid: ae2d2db46850b7c47ab85240cdc448f9, type: 3}
   somDoEco: {fileID: 8300000, guid: 5efe7e8da212005439ca38f9d1208e4d, type: 3}
-  volumeDoTiro: 0.35
-  volumeDoEco: 0.3
+  volumeDoTiro: 0.12
+  volumeDoEco: 0.12
   variacaoDeTom: 0.05
   fonte: {fileID: 0}
 --- !u!114 &1925320005423857377
@@ -1918,7 +1922,7 @@ MonoBehaviour:
   estadoDeLocomocao: Idle Walk Run Blend
   tempoDeTransicao: 0.1
   somDaEsquiva: {fileID: 8300000, guid: 8ddf35fe5d08d814f9607d220234a268, type: 3}
-  volumeDoSom: 0.5
+  volumeDoSom: 0.22
 --- !u!114 &421731742075629430
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2003,7 +2007,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 76a0dd33dfabe104cb6e1877915d9221, type: 3}
   - {fileID: 8300000, guid: fa55626584e11824f8670f3d909e186e, type: 3}
   - {fileID: 8300000, guid: 11cf163f6cc430f4da7587834530fed4, type: 3}
-  volume: 0.9
+  volume: 0.45
   variacaoDeTom: 0.06
   pularInicio: 0.04
   intervaloMinimo: 0.25
@@ -2046,7 +2050,7 @@ MonoBehaviour:
   recarregarSozinhoApos: 2
   somAoComecar: {fileID: 8300000, guid: 08edb2bef8ffb1f4a8de1858af2f36fb, type: 3}
   somAoTerminar: {fileID: 8300000, guid: 84b8dc5699eea984d91a0a8e96178771, type: 3}
-  volume: 0.7
+  volume: 0.4
 --- !u!114 &3088560593958895859
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2580,5 +2584,5 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 950b4343bfdf4fb191f982b283551b2f, type: 3}
   - {fileID: 8300000, guid: ee5afa4bd2984305a1025c53f1f77d86, type: 3}
   - {fileID: 8300000, guid: 173924e2dc6f48039013fa566231b5b0, type: 3}
-  volume: 0.35
+  volume: 0.22
   variacaoDeTom: 0.06

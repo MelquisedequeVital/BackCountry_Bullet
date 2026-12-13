@@ -13,6 +13,7 @@ using UnityEngine.UI;
 ///  - Dica: caixa amarela no alto. Aparece quando a conversa termina e fica um tempo na tela, para o jogador fazer o que ela pede.
 ///  - Legenda: fala solta que não trava o jogador (ex.: o NPC chamando de longe).
 ///  - Aviso "[E] Falar com ...": aparece perto de um NPC com conversa disponível.
+///  - Alerta: texto vermelho no topo da tela (ex.: o jogador bateu no limite da cidade).
 /// Não precisa colocar na cena: é criada sozinha na primeira vez que um NPC ou zona de diálogo precisar dela.
 /// Se quiser mudar as configurações (nome do jogador, câmera, velocidade do texto), coloque este componente
 /// num objeto da cena e ajuste lá: ele passa a ser usado no lugar do criado sozinho.
@@ -98,11 +99,12 @@ public class CaixaDeDialogo : MonoBehaviour
     private float fimDaLegenda;
 
     private NPC npcDoAviso;
+    private float fimDoAlerta;
 
     // ---------- Tela ----------
 
-    private GameObject caixa, painelDaDica;
-    private Text textoDoNome, textoDaFala, textoDoIndicador, textoDaDica, textoDaLegenda, textoDoAviso;
+    private GameObject caixa, painelDaDica, painelDoAlerta;
+    private Text textoDoNome, textoDaFala, textoDoIndicador, textoDaDica, textoDaLegenda, textoDoAviso, textoDoAlerta;
 
     // ---------- Ciclo de vida ----------
 
@@ -123,6 +125,8 @@ public class CaixaDeDialogo : MonoBehaviour
 
     void Update()
     {
+        if (painelDoAlerta.activeSelf && Time.time >= fimDoAlerta) painelDoAlerta.SetActive(false);
+
         if (conversaAtual != null)
         {
             AtualizarConversa();
@@ -357,6 +361,17 @@ public class CaixaDeDialogo : MonoBehaviour
         fimDaDica = float.MaxValue;
     }
 
+    // ---------- Alerta ----------
+
+    /// <summary>Mostra um aviso vermelho no topo da tela por alguns segundos (chamar de novo renova o tempo).</summary>
+    public void MostrarAlerta(string texto, float segundos)
+    {
+        if (string.IsNullOrWhiteSpace(texto)) return;
+        textoDoAlerta.text = texto;
+        fimDoAlerta = Time.time + segundos;
+        painelDoAlerta.SetActive(true);
+    }
+
     // ---------- Montagem ----------
 
     private void EncontrarJogador()
@@ -413,6 +428,14 @@ public class CaixaDeDialogo : MonoBehaviour
         textoDaDica.GetComponent<Outline>().enabled = false;
         painelDaDica = dica.gameObject;
         painelDaDica.SetActive(false);
+
+        // Alerta (texto vermelho no topo, acima da dica)
+        RectTransform alerta = CriarImagem("Alerta", raiz.transform, new Color(0f, 0f, 0f, 0.75f));
+        Ancorar(alerta, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(620f, 76f));
+        textoDoAlerta = CriarTexto("Texto", alerta, 42, FontStyle.Bold, TextAnchor.MiddleCenter, new Color(1f, 0.2f, 0.15f));
+        Ancorar(textoDoAlerta.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(600f, 70f));
+        painelDoAlerta = alerta.gameObject;
+        painelDoAlerta.SetActive(false);
 
         // Legenda (fala solta, embaixo)
         textoDaLegenda = CriarTexto("Legenda", raiz.transform, 30, FontStyle.Normal, TextAnchor.LowerCenter, Color.white);

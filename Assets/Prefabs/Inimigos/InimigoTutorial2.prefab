@@ -171,6 +171,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7c76eb355ed6c73468840f111fa9d5a2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4690581900530099255}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7c76eb355ed6c73468840f111fa9d5a2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6815302744196208352}
   m_SourcePrefab: {fileID: 100100000, guid: 7c76eb355ed6c73468840f111fa9d5a2, type: 3}
 --- !u!1 &7625647189961354522 stripped
 GameObject:
@@ -294,3 +297,26 @@ MonoBehaviour:
   esconderComVidaCheia: 0
   atrasoDoRastro: 0.4
   velocidadeDoRastro: 0.6
+--- !u!114 &6815302744196208352
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7625647189961354522}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a97f317a9b44d78a60fb4b26ced750e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomDoRobo
+  somAndando: {fileID: 8300000, guid: 106e883f4ccb807469ec6054018a5377, type: 3}
+  volumeAndando: 0.08
+  somDeImpacto: {fileID: 8300000, guid: 43344eb69f4df89438435786763f4dd1, type: 3}
+  volumeDoImpacto: 0.12
+  somDoDisparo: {fileID: 8300000, guid: ad78f5b47ba0a15499e4aa591b86d855, type: 3}
+  volumeDoDisparo: 0.16
+  somDaMorte: {fileID: 8300000, guid: 7d03365cc20fd8941a5e94be3bc66297, type: 3}
+  volumeDaMorte: 0.7
+  variacaoDeTom: 0.06
+  distanciaVolumeCheio: 4
+  distanciaMaxima: 30

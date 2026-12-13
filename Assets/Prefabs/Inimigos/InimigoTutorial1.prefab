@@ -320,7 +320,7 @@ MonoBehaviour:
   somAndando: {fileID: 8300000, guid: 106e883f4ccb807469ec6054018a5377, type: 3}
   volumeAndando: 0.08
   somDeImpacto: {fileID: 8300000, guid: 43344eb69f4df89438435786763f4dd1, type: 3}
-  volumeDoImpacto: 0.12
+  volumeDoImpacto: 0.05
   somDoDisparo: {fileID: 0}
   volumeDoDisparo: 0.16
   somDaMorte: {fileID: 8300000, guid: 7d03365cc20fd8941a5e94be3bc66297, type: 3}

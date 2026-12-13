@@ -1697,7 +1697,7 @@ MonoBehaviour:
   alcance: 100
   camadasAtingiveis:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 4294967291
   mostrarLinhaDeTeste: 1
 --- !u!114 &2398443245395436289
 MonoBehaviour:

@@ -85,6 +85,7 @@ public class CaixaDeDialogo : MonoBehaviour
     private List<Dialogo.Fala> falas;
     private int indice;
     private NPC npcAtual;
+    private CameraDeConversa.Vista? vistaAtual; // enquadramento especial (nulo = câmera normal de conversa)
     private Action aoTerminar;
     private string textoCompleto;
     private float letrasMostradas;
@@ -143,7 +144,8 @@ public class CaixaDeDialogo : MonoBehaviour
     /// <param name="quemFala">O NPC da conversa: dá o nome das falas dele e a câmera enquadra ele.
     /// Pode ser nulo: aí a câmera não muda (e falas "NPC" ficam sem nome).</param>
     /// <param name="aoTerminar">Chamado quando a última fala passar.</param>
-    public void Iniciar(Dialogo dialogo, NPC quemFala, Action aoTerminar)
+    /// <param name="vista">Enquadramento especial: a câmera e o jogador olham para o foco dela, e não para o NPC.</param>
+    public void Iniciar(Dialogo dialogo, NPC quemFala, Action aoTerminar, CameraDeConversa.Vista? vista = null)
     {
         if (dialogo == null || conversaAtual != null) return;
 
@@ -151,6 +153,7 @@ public class CaixaDeDialogo : MonoBehaviour
         falas = dialogo.FalasParaTocar();
         indice = -1;
         npcAtual = quemFala;
+        vistaAtual = vista;
         this.aoTerminar = aoTerminar;
         quadroDaAbertura = Time.frameCount; // o E que abriu a conversa não pode pular a primeira fala
         jaTocados.Add(dialogo);
@@ -162,7 +165,8 @@ public class CaixaDeDialogo : MonoBehaviour
         dicasDaConversa.Clear();   // as desta conversa só aparecem quando ela terminar
 
         if (controleMovimento != null) controleMovimento.MovimentoBloqueado = true;
-        if (quemFala != null) cameraDeConversa.Ativar(Jogador, quemFala.transform);
+        if (vista.HasValue) cameraDeConversa.Ativar(vista.Value);
+        else if (quemFala != null) cameraDeConversa.Ativar(Jogador, quemFala.transform);
 
         caixa.SetActive(true);
         ProximaFala();
@@ -238,16 +242,27 @@ public class CaixaDeDialogo : MonoBehaviour
         Action callback = aoTerminar;
         aoTerminar = null;
         npcAtual = null;
+        vistaAtual = null;
         callback?.Invoke();
         AoTerminarConversa?.Invoke(terminada);
     }
 
-    // O jogador olha para o NPC (e o NPC para o jogador, se ele puder virar)
+    // O jogador olha para o NPC, ou para o foco da vista (e o NPC para o jogador, se ele puder virar)
     private void VirarUmParaOOutro()
     {
-        if (npcAtual == null || Jogador == null) return;
-
+        if (Jogador == null) return;
         float passo = 540f * Time.deltaTime;
+
+        if (vistaAtual.HasValue)
+        {
+            Vector3 paraOFoco = vistaAtual.Value.Foco - Jogador.position;
+            paraOFoco.y = 0f;
+            if (paraOFoco.sqrMagnitude > 0.01f)
+                Jogador.rotation = Quaternion.RotateTowards(Jogador.rotation, Quaternion.LookRotation(paraOFoco), passo);
+            return;
+        }
+
+        if (npcAtual == null) return;
         Vector3 paraONpc = npcAtual.transform.position - Jogador.position;
         paraONpc.y = 0f;
         if (paraONpc.sqrMagnitude < 0.01f) return;

@@ -126,6 +126,25 @@ public class NPC : MonoBehaviour
         return false;
     }
 
+    /// <summary>O ponto no meio dos inimigos vivos que este NPC pediu para derrotar (falso se não há nenhum).</summary>
+    public bool CentroDosInimigos(out Vector3 centro)
+    {
+        centro = Vector3.zero;
+        int quantos = 0;
+        foreach (Etapa etapa in conversas)
+        {
+            foreach (Vida inimigo in etapa.liberarQuandoMorrerem)
+            {
+                if (inimigo == null || !inimigo.EstaVivo) continue;
+                centro += inimigo.transform.position;
+                quantos++;
+            }
+        }
+        if (quantos == 0) return false;
+        centro /= quantos;
+        return true;
+    }
+
     /// <summary>O NPC da cena que tem esta conversa na lista dele (ou nulo).</summary>
     public static NPC DonoDaConversa(Dialogo dialogo)
     {

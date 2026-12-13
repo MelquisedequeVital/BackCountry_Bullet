@@ -1,8 +1,11 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Música de fundo de um lugar (ex.: o bar): entra aos poucos quando o jogador está dentro da área
+/// Música de fundo de um lugar (ex.: a cidade, o bar): entra aos poucos quando o jogador está dentro da área
 /// e some aos poucos quando ele sai. Ao voltar, continua de onde parou.
+/// Um lugar pode ficar dentro de outro (o bar fica na cidade): toca só o de maior Prioridade,
+/// e a troca é suave, com uma música sumindo enquanto a outra entra.
 /// A área é uma caixa na posição e no giro deste objeto (aparece em rosa na aba Scene, com ele selecionado).
 /// </summary>
 public class MusicaDoLugar : MonoBehaviour
@@ -15,15 +18,31 @@ public class MusicaDoLugar : MonoBehaviour
 
     [Tooltip("Segundos para a música entrar ou sumir")]
     [Min(0f)]
-    public float duracaoDoFade = 1.5f;
+    public float duracaoDoFade = 2.5f;
+
+    [Tooltip("Com o jogador em mais de um lugar ao mesmo tempo, toca só a música de maior prioridade (ex.: cidade 0, bar 1)")]
+    public int prioridade;
 
     [Header("Área (em relação a este objeto)")]
     public Vector3 centro;
     public Vector3 tamanho = new Vector3(10f, 3f, 10f);
 
+    private static readonly List<MusicaDoLugar> todas = new List<MusicaDoLugar>();
+
     private AudioSource fonte;
     private Transform jogador;
     private float intensidade; // 0 = fora, 1 = dentro (muda aos poucos)
+    private bool tocando;
+
+    void OnEnable() => todas.Add(this);
+
+    void OnDisable()
+    {
+        todas.Remove(this);
+        intensidade = 0f;
+        tocando = false;
+        if (fonte != null) fonte.Stop();
+    }
 
     void Awake()
     {
@@ -49,14 +68,30 @@ public class MusicaDoLugar : MonoBehaviour
     {
         if (musica == null || jogador == null) return;
 
-        float alvo = JogadorEstaDentro() ? 1f : 0f;
+        float alvo = DeveTocar() ? 1f : 0f;
         intensidade = duracaoDoFade > 0f
             ? Mathf.MoveTowards(intensidade, alvo, Time.deltaTime / duracaoDoFade)
             : alvo;
-        fonte.volume = volume * intensidade;
+        // Curva em vez de linha reta: no meio da troca entre duas músicas o som não "afunda"
+        fonte.volume = volume * Mathf.Sin(intensidade * Mathf.PI * 0.5f);
 
-        if (intensidade > 0f && !fonte.isPlaying) fonte.Play(); // depois de um Pause, continua de onde parou
-        else if (intensidade <= 0f && fonte.isPlaying) fonte.Pause();
+        bool deveSoar = intensidade > 0f;
+        if (deveSoar == tocando) return;
+        tocando = deveSoar;
+        if (tocando) fonte.Play(); // depois de um Pause, continua de onde parou
+        else fonte.Pause();
+    }
+
+    // O jogador está aqui e em nenhum lugar com música de prioridade maior
+    private bool DeveTocar()
+    {
+        if (!JogadorEstaDentro()) return false;
+        foreach (MusicaDoLugar outra in todas)
+        {
+            if (outra.prioridade > prioridade && outra.musica != null && outra.jogador != null && outra.JogadorEstaDentro())
+                return false;
+        }
+        return true;
     }
 
     private bool JogadorEstaDentro()

@@ -145,7 +145,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MusicaDoLugar
   musica: {fileID: 8300000, guid: 43eb4780983492c439de483c9cb3d29d, type: 3}
   volume: 0.15
-  duracaoDoFade: 1.5
+  duracaoDoFade: 2.5
+  prioridade: 1
   centro: {x: -2.35, y: 1.4, z: -0.97}
   tamanho: {x: 9.7, y: 3, z: 6.9}
 --- !u!1 &1275219315499851071

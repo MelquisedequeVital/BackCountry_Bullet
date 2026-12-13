@@ -16,8 +16,8 @@ namespace BackcountryBullet.EditorTools
     /// </summary>
     public static class CaatingaMataSetup
     {
-        const string VegFbx = "Assets/Vegetation/Vegetation/Models/Vegetation.fbx";
-        const string Cactus3 = "Assets/vegetacoes1/FBX/Cactus_3.fbx";
+        const string VegFbx = "Assets/Terceiros/Vegetation/Models/Vegetation.fbx";
+        const string Cactus3 = "Assets/Terceiros/vegetacoes1/FBX/Cactus_3.fbx";
         const string TerrainFolder = "Assets/_Project/Environment/Terrain";
         const string MeshFolder = "Assets/_Project/Environment/Meshes";
         const string ScatterFolder = CaatingaAssetSetup.ScatterFolder;

@@ -7,7 +7,7 @@ namespace BackcountryBullet.EditorTools
     /// <summary>Monta prefabs de cenário e as regras de scatter padrão. Pode ser rodado de novo sem perder ajustes nas regras.</summary>
     public static class CaatingaAssetSetup
     {
-        const string VegetationFbx = "Assets/Vegetation/Vegetation/Models/Vegetation.fbx";
+        const string VegetationFbx = "Assets/Terceiros/Vegetation/Models/Vegetation.fbx";
         public const string ScatterFolder = "Assets/_Project/Environment/Scatter";
 
         // Granito do pack é escuro e frio: clareia e esquenta

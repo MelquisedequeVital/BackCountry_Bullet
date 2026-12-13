@@ -34085,6 +34085,22 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: -3.2000127
       objectReference: {fileID: 0}
+    - target: {fileID: 1874888887125432721, guid: 84208c98de77cc34dad280bb54ebfd7d, type: 3}
+      propertyPath: CameraSide
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 1874888887125432721, guid: 84208c98de77cc34dad280bb54ebfd7d, type: 3}
+      propertyPath: CameraDistance
+      value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1874888887125432721, guid: 84208c98de77cc34dad280bb54ebfd7d, type: 3}
+      propertyPath: ShoulderOffset.y
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5778617812739927664, guid: 84208c98de77cc34dad280bb54ebfd7d, type: 3}
+      propertyPath: giroDoCorpo
+      value: 15
+      objectReference: {fileID: 0}
     - target: {fileID: 6909720974257690194, guid: 84208c98de77cc34dad280bb54ebfd7d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 450.84216
@@ -34135,7 +34151,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8527685295998877776, guid: 84208c98de77cc34dad280bb54ebfd7d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.14999343
+      value: 0.1500102
       objectReference: {fileID: 0}
     - target: {fileID: 8527685295998877776, guid: 84208c98de77cc34dad280bb54ebfd7d, type: 3}
       propertyPath: m_LocalPosition.y
@@ -34143,7 +34159,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8527685295998877776, guid: 84208c98de77cc34dad280bb54ebfd7d, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -3.2000127
+      value: -3.2000115
+      objectReference: {fileID: 0}
+    - target: {fileID: 8527685295998877776, guid: 84208c98de77cc34dad280bb54ebfd7d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8527685295998877776, guid: 84208c98de77cc34dad280bb54ebfd7d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8527685295998877776, guid: 84208c98de77cc34dad280bb54ebfd7d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8527685295998877776, guid: 84208c98de77cc34dad280bb54ebfd7d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8527685295998877783, guid: 84208c98de77cc34dad280bb54ebfd7d, type: 3}
       propertyPath: far clip plane

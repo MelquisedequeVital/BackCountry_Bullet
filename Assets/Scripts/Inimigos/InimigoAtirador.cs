@@ -68,6 +68,9 @@ public class InimigoAtirador : InimigoBase
     // Segurança: se o estado do Animator nunca for encontrado, o arremesso termina depois disso
     private const float TempoMaximoDoArremesso = 5f;
 
+    /// <summary>Disparado no momento em que a esfera sai da mão (ex.: para o som do disparo).</summary>
+    public event System.Action AoAtirar;
+
     private Estado estado = Estado.Ocioso;
     private float tempoNoEstado;
     private float proximoArremessoPermitido;
@@ -231,6 +234,7 @@ public class InimigoAtirador : InimigoBase
         Vector3 mira = CentroDoAlvo + Vector3.up * ajusteDaMira;
         ProjetilInimigo.Criar(origem, mira - origem, velocidadeDaEsfera, dano,
                               corDaEsfera, tamanhoDaEsfera, tempoDeVidaDaEsfera, transform);
+        AoAtirar?.Invoke();
     }
 
     private void ApagarEsferaNaMao()

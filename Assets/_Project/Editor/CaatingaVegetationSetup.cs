@@ -11,10 +11,10 @@ namespace BackcountryBullet.EditorTools
     /// <summary>Prefabs de vegetação da caatinga montados a partir dos packs instalados.</summary>
     public static class CaatingaVegetationSetup
     {
-        const string VegFbx = "Assets/Vegetation/Vegetation/Models/Vegetation.fbx";
-        const string Cactus1 = "Assets/vegetacoes1/FBX/Cactus_1.fbx";
-        const string Cactus3 = "Assets/vegetacoes1/FBX/Cactus_3.fbx";
-        const string Cactus4 = "Assets/vegetacoes1/FBX/Cactus_4.fbx";
+        const string VegFbx = "Assets/Terceiros/Vegetation/Models/Vegetation.fbx";
+        const string Cactus1 = "Assets/Terceiros/vegetacoes1/FBX/Cactus_1.fbx";
+        const string Cactus3 = "Assets/Terceiros/vegetacoes1/FBX/Cactus_3.fbx";
+        const string Cactus4 = "Assets/Terceiros/vegetacoes1/FBX/Cactus_4.fbx";
 
         // Cactus_3 na escala de importação: 0,39 x 0,72 m
         const float C3W = 0.39f, C3H = 0.72f;

@@ -96,6 +96,13 @@ public class Esquiva : MonoBehaviour, IEstadoEsquiva, IFonteDeInvencibilidade
     [Range(0f, 0.5f)]
     public float tempoDeTransicao = 0.1f;
 
+    [Header("Som")]
+    [Tooltip("Tocado no começo de cada esquiva (armada ou mergulho)")]
+    public AudioClip somDaEsquiva;
+
+    [Range(0f, 1f)]
+    public float volumeDoSom = 0.5f;
+
     public TipoDeEsquiva TipoAtual { get; private set; } = TipoDeEsquiva.Nenhuma;
     public bool EstaEsquivando => TipoAtual != TipoDeEsquiva.Nenhuma;
 
@@ -133,10 +140,14 @@ public class Esquiva : MonoBehaviour, IEstadoEsquiva, IFonteDeInvencibilidade
     private float areaDaCurva;
     private float areaDaCurvaDoMergulho;
     private float velocidadeOriginalDoAnimator = 1f;
+    private AudioSource fonte;
 
     void Awake()
     {
         BuscarDependencias();
+        fonte = gameObject.AddComponent<AudioSource>();
+        fonte.playOnAwake = false;
+        fonte.spatialBlend = 0f;
         areaDaCurva = CalcularAreaDaCurva(curvaDeVelocidade);
         areaDaCurvaDoMergulho = CalcularAreaDaCurva(curvaDoMergulho);
         AvisarSeFaltarAlgo();
@@ -239,6 +250,8 @@ public class Esquiva : MonoBehaviour, IEstadoEsquiva, IFonteDeInvencibilidade
         duracaoConhecida = false;
         duracaoDaAnimacao = DuracaoReserva / animator.speed;
         TipoAtual = tipo;
+
+        if (somDaEsquiva != null) fonte.PlayOneShot(somDaEsquiva, volumeDoSom);
     }
 
     // Armado: esquivas armadas (frente, trás, esquerda, direita). Desarmado: mergulho.

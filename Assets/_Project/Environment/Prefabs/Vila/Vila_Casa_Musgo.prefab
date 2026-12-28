@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3487219071054765576}
+  - component: {fileID: 2014113535785719372}
   m_Layer: 0
   m_Name: Vila_Casa_Musgo
   m_TagString: Untagged
@@ -32,6 +33,26 @@ Transform:
   - {fileID: 6212653836930916185}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!205 &2014113535785719372
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 695350226227686291}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 4.3672676, z: 0}
+  m_Size: 10
+  m_FadeMode: 0
+  m_AnimateCrossFading: 0
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.008
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 5079193290379879478}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1001 &5890003262983207090
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -86,13 +107,18 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: da81e02e84c227c47811ff7484b12e2f, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 22
+      value: 18
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: da81e02e84c227c47811ff7484b12e2f, type: 3}
+--- !u!23 &5079193290379879478 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: da81e02e84c227c47811ff7484b12e2f, type: 3}
+  m_PrefabInstance: {fileID: 5890003262983207090}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &6212653836930916185 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: da81e02e84c227c47811ff7484b12e2f, type: 3}

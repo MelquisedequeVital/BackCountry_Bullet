@@ -18,7 +18,25 @@ public class ZonaDeDialogo : MonoBehaviour
     [Tooltip("Só começa depois que esta conversa já tiver acontecido (ex.: a da janela só depois da do balcão). Vazio = sem exigência.")]
     public Dialogo exigirConversa;
 
+    [Header("Olhar para os inimigos (ex.: pela janela do bar)")]
+    [Tooltip("O jogador e a câmera olham para os inimigos que o NPC pediu para derrotar, em vez de olhar para o NPC. " +
+             "Se já estiverem todos mortos, a câmera é a normal.")]
+    public bool olharParaOsInimigos;
+
+    [Tooltip("De onde a câmera olha, em relação a este objeto (bolinha azul na aba Scene). Deixe do lado de fora do vidro.")]
+    public Vector3 pontoDaCamera = new Vector3(0f, 1.5f, 0f);
+
+    [Tooltip("Campo de visão da câmera, em graus. Menor = mais zoom nos inimigos")]
+    [Range(5f, 60f)] public float campoDeVisao = 22f;
+
+    private const float AlturaDoFoco = 1f; // mira no peito dos inimigos, e não nos pés
+
     private bool jaTocou;
+
+    /// <summary>A conversa já pode acontecer e só falta o jogador chegar (ex.: para mostrar a marcação do lugar).</summary>
+    public bool EsperandoOJogador =>
+        !jaTocou && dialogo != null && !CaixaDeDialogo.EstaAberta &&
+        (exigirConversa == null || CaixaDeDialogo.JaTocou(exigirConversa));
 
     void Reset() => GetComponent<Collider>().isTrigger = true;
 
@@ -36,7 +54,13 @@ public class ZonaDeDialogo : MonoBehaviour
 
         jaTocou = true;
         NPC npc = quemFala != null ? quemFala : NPC.DonoDaConversa(exigirConversa);
-        caixa.Iniciar(dialogo, npc, null);
+        caixa.Iniciar(dialogo, npc, null, VistaDosInimigos(npc));
+    }
+
+    private CameraDeConversa.Vista? VistaDosInimigos(NPC npc)
+    {
+        if (!olharParaOsInimigos || npc == null || !npc.CentroDosInimigos(out Vector3 centro)) return null;
+        return new CameraDeConversa.Vista(transform.TransformPoint(pontoDaCamera), centro + Vector3.up * AlturaDoFoco, campoDeVisao);
     }
 
     void OnDrawGizmos()
@@ -45,5 +69,9 @@ public class ZonaDeDialogo : MonoBehaviour
         Gizmos.color = new Color(1f, 0.8f, 0.3f, 0.25f);
         Gizmos.matrix = transform.localToWorldMatrix;
         Gizmos.DrawCube(caixa.center, caixa.size);
+
+        if (!olharParaOsInimigos) return;
+        Gizmos.color = Color.cyan;
+        Gizmos.DrawSphere(pontoDaCamera, 0.1f);
     }
 }

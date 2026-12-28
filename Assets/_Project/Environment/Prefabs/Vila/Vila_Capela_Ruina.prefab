@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2117767207481507134}
+  - component: {fileID: 5942981668114321190}
   m_Layer: 0
   m_Name: Vila_Capela_Ruina
   m_TagString: Untagged
@@ -32,6 +33,26 @@ Transform:
   - {fileID: 1946812846299585974}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!205 &5942981668114321190
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6555370336013786045}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0, y: 5.5, z: 0}
+  m_Size: 11
+  m_FadeMode: 0
+  m_AnimateCrossFading: 0
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.006
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 814970270971684569}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
 --- !u!1001 &2057809152216398429
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -86,13 +107,18 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: b848e5d6370ca3b4eb5940c9fe728770, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 22
+      value: 18
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b848e5d6370ca3b4eb5940c9fe728770, type: 3}
+--- !u!23 &814970270971684569 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: b848e5d6370ca3b4eb5940c9fe728770, type: 3}
+  m_PrefabInstance: {fileID: 2057809152216398429}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1946812846299585974 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: b848e5d6370ca3b4eb5940c9fe728770, type: 3}

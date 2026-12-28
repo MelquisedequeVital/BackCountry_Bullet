@@ -13,6 +13,7 @@ using UnityEngine.UI;
 ///  - Dica: caixa amarela no alto. Aparece quando a conversa termina e fica um tempo na tela, para o jogador fazer o que ela pede.
 ///  - Legenda: fala solta que não trava o jogador (ex.: o NPC chamando de longe).
 ///  - Aviso "[E] Falar com ...": aparece perto de um NPC com conversa disponível.
+///  - Alerta: texto vermelho no topo da tela (ex.: o jogador bateu no limite da cidade).
 /// Não precisa colocar na cena: é criada sozinha na primeira vez que um NPC ou zona de diálogo precisar dela.
 /// Se quiser mudar as configurações (nome do jogador, câmera, velocidade do texto), coloque este componente
 /// num objeto da cena e ajuste lá: ele passa a ser usado no lugar do criado sozinho.
@@ -84,6 +85,7 @@ public class CaixaDeDialogo : MonoBehaviour
     private List<Dialogo.Fala> falas;
     private int indice;
     private NPC npcAtual;
+    private CameraDeConversa.Vista? vistaAtual; // enquadramento especial (nulo = câmera normal de conversa)
     private Action aoTerminar;
     private string textoCompleto;
     private float letrasMostradas;
@@ -98,11 +100,12 @@ public class CaixaDeDialogo : MonoBehaviour
     private float fimDaLegenda;
 
     private NPC npcDoAviso;
+    private float fimDoAlerta;
 
     // ---------- Tela ----------
 
-    private GameObject caixa, painelDaDica;
-    private Text textoDoNome, textoDaFala, textoDoIndicador, textoDaDica, textoDaLegenda, textoDoAviso;
+    private GameObject caixa, painelDaDica, painelDoAlerta;
+    private Text textoDoNome, textoDaFala, textoDoIndicador, textoDaDica, textoDaLegenda, textoDoAviso, textoDoAlerta;
 
     // ---------- Ciclo de vida ----------
 
@@ -123,6 +126,8 @@ public class CaixaDeDialogo : MonoBehaviour
 
     void Update()
     {
+        if (painelDoAlerta.activeSelf && Time.time >= fimDoAlerta) painelDoAlerta.SetActive(false);
+
         if (conversaAtual != null)
         {
             AtualizarConversa();
@@ -139,7 +144,8 @@ public class CaixaDeDialogo : MonoBehaviour
     /// <param name="quemFala">O NPC da conversa: dá o nome das falas dele e a câmera enquadra ele.
     /// Pode ser nulo: aí a câmera não muda (e falas "NPC" ficam sem nome).</param>
     /// <param name="aoTerminar">Chamado quando a última fala passar.</param>
-    public void Iniciar(Dialogo dialogo, NPC quemFala, Action aoTerminar)
+    /// <param name="vista">Enquadramento especial: a câmera e o jogador olham para o foco dela, e não para o NPC.</param>
+    public void Iniciar(Dialogo dialogo, NPC quemFala, Action aoTerminar, CameraDeConversa.Vista? vista = null)
     {
         if (dialogo == null || conversaAtual != null) return;
 
@@ -147,6 +153,7 @@ public class CaixaDeDialogo : MonoBehaviour
         falas = dialogo.FalasParaTocar();
         indice = -1;
         npcAtual = quemFala;
+        vistaAtual = vista;
         this.aoTerminar = aoTerminar;
         quadroDaAbertura = Time.frameCount; // o E que abriu a conversa não pode pular a primeira fala
         jaTocados.Add(dialogo);
@@ -158,7 +165,8 @@ public class CaixaDeDialogo : MonoBehaviour
         dicasDaConversa.Clear();   // as desta conversa só aparecem quando ela terminar
 
         if (controleMovimento != null) controleMovimento.MovimentoBloqueado = true;
-        if (quemFala != null) cameraDeConversa.Ativar(Jogador, quemFala.transform);
+        if (vista.HasValue) cameraDeConversa.Ativar(vista.Value);
+        else if (quemFala != null) cameraDeConversa.Ativar(Jogador, quemFala.transform);
 
         caixa.SetActive(true);
         ProximaFala();
@@ -234,16 +242,27 @@ public class CaixaDeDialogo : MonoBehaviour
         Action callback = aoTerminar;
         aoTerminar = null;
         npcAtual = null;
+        vistaAtual = null;
         callback?.Invoke();
         AoTerminarConversa?.Invoke(terminada);
     }
 
-    // O jogador olha para o NPC (e o NPC para o jogador, se ele puder virar)
+    // O jogador olha para o NPC, ou para o foco da vista (e o NPC para o jogador, se ele puder virar)
     private void VirarUmParaOOutro()
     {
-        if (npcAtual == null || Jogador == null) return;
-
+        if (Jogador == null) return;
         float passo = 540f * Time.deltaTime;
+
+        if (vistaAtual.HasValue)
+        {
+            Vector3 paraOFoco = vistaAtual.Value.Foco - Jogador.position;
+            paraOFoco.y = 0f;
+            if (paraOFoco.sqrMagnitude > 0.01f)
+                Jogador.rotation = Quaternion.RotateTowards(Jogador.rotation, Quaternion.LookRotation(paraOFoco), passo);
+            return;
+        }
+
+        if (npcAtual == null) return;
         Vector3 paraONpc = npcAtual.transform.position - Jogador.position;
         paraONpc.y = 0f;
         if (paraONpc.sqrMagnitude < 0.01f) return;
@@ -357,6 +376,17 @@ public class CaixaDeDialogo : MonoBehaviour
         fimDaDica = float.MaxValue;
     }
 
+    // ---------- Alerta ----------
+
+    /// <summary>Mostra um aviso vermelho no topo da tela por alguns segundos (chamar de novo renova o tempo).</summary>
+    public void MostrarAlerta(string texto, float segundos)
+    {
+        if (string.IsNullOrWhiteSpace(texto)) return;
+        textoDoAlerta.text = texto;
+        fimDoAlerta = Time.time + segundos;
+        painelDoAlerta.SetActive(true);
+    }
+
     // ---------- Montagem ----------
 
     private void EncontrarJogador()
@@ -413,6 +443,14 @@ public class CaixaDeDialogo : MonoBehaviour
         textoDaDica.GetComponent<Outline>().enabled = false;
         painelDaDica = dica.gameObject;
         painelDaDica.SetActive(false);
+
+        // Alerta (texto vermelho no topo, acima da dica)
+        RectTransform alerta = CriarImagem("Alerta", raiz.transform, new Color(0f, 0f, 0f, 0.75f));
+        Ancorar(alerta, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(620f, 76f));
+        textoDoAlerta = CriarTexto("Texto", alerta, 42, FontStyle.Bold, TextAnchor.MiddleCenter, new Color(1f, 0.2f, 0.15f));
+        Ancorar(textoDoAlerta.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(600f, 70f));
+        painelDoAlerta = alerta.gameObject;
+        painelDoAlerta.SetActive(false);
 
         // Legenda (fala solta, embaixo)
         textoDaLegenda = CriarTexto("Legenda", raiz.transform, 30, FontStyle.Normal, TextAnchor.LowerCenter, Color.white);

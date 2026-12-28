@@ -55,6 +55,7 @@ MonoBehaviour:
     liberarQuandoMorrerem: []
     irParaOPonto: {fileID: 0}
     comecarSozinha: 0
+    dicaAoLiberar: "Os robôs roxos já eram! Volte ao parque para falar com <b>{nome}</b>."
   conversaRepetida: {fileID: 0}
   distanciaParaFalar: 2.5
   virarParaOJogador: 1

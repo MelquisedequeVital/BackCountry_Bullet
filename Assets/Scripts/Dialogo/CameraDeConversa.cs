@@ -9,6 +9,24 @@ using UnityEngine;
 /// </summary>
 public class CameraDeConversa
 {
+    /// <summary>
+    /// Enquadramento especial de uma conversa: em vez de mostrar o NPC, a câmera vai para um ponto e olha para outro
+    /// (ex.: pela janela do bar, para os robôs na estrada).
+    /// </summary>
+    public readonly struct Vista
+    {
+        public readonly Vector3 PosicaoDaCamera;
+        public readonly Vector3 Foco;
+        public readonly float CampoDeVisao; // em graus: menor = mais zoom
+
+        public Vista(Vector3 posicaoDaCamera, Vector3 foco, float campoDeVisao)
+        {
+            PosicaoDaCamera = posicaoDaCamera;
+            Foco = foco;
+            CampoDeVisao = campoDeVisao;
+        }
+    }
+
     private const string NomeDaCamera = "Camera de Conversa";
 
     // Enquadramento (em metros), relativo ao jogador e à linha jogador → NPC
@@ -35,6 +53,16 @@ public class CameraDeConversa
         CriarSePreciso();
 
         Posicionar(jogador.position, npc.position);
+        camera.gameObject.SetActive(true);
+    }
+
+    public void Ativar(Vista vista)
+    {
+        CriarSePreciso();
+
+        camera.transform.SetPositionAndRotation(vista.PosicaoDaCamera,
+                                                Quaternion.LookRotation(vista.Foco - vista.PosicaoDaCamera));
+        camera.Lens.FieldOfView = vista.CampoDeVisao;
         camera.gameObject.SetActive(true);
     }
 

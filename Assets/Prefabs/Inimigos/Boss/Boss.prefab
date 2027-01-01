@@ -1,5 +1,72 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7941380047045674641
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 866518044502242123}
+  - component: {fileID: 5723500027436441409}
+  - component: {fileID: 7538061329754811236}
+  m_Layer: 6
+  m_Name: ColisorDaCabeca
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &866518044502242123
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7941380047045674641}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.13532801, y: -0.0015201538, z: 0.0009102619, w: -0.99079937}
+  m_LocalPosition: {x: 0.00028327905, y: 0.18212527, z: 0.0038031493}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8806567309787193819}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &5723500027436441409
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7941380047045674641}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.33, y: 0.4999998, z: 0.47}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &7538061329754811236
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7941380047045674641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81100703c63f49640afffeedf967242a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PontoDaCabeca
+  multiplicador: 1.25
 --- !u!1001 &1372760895360426958
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1032,6 +1099,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8205047369102091198, guid: 147d9a89b2b9fda4986922555995c3fc, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8084755517776200873}
+    - targetCorrespondingSourceObject: {fileID: 5101787223731646471, guid: 147d9a89b2b9fda4986922555995c3fc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 866518044502242123}
     - targetCorrespondingSourceObject: {fileID: 6858961946158608832, guid: 147d9a89b2b9fda4986922555995c3fc, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8824992695720686589}
@@ -1270,6 +1340,9 @@ MonoBehaviour:
   fimDaLaminaEstocada: 0.56
   fimDaLaminaCortePesado: 0.56
   mostrarLaminaNaCena: 0
+  acertoDePerto: 1
+  distanciaDePerto: 2.8
+  anguloDePerto: 160
   distanciaParaAtirar: 5
   intervaloDeTiros: 3.5
   chanceDeAtirar: 0.6
@@ -1340,6 +1413,11 @@ Transform:
 --- !u!4 &8383471777317706558 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5233768901187242722, guid: 147d9a89b2b9fda4986922555995c3fc, type: 3}
+  m_PrefabInstance: {fileID: 4393831241360101852}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8806567309787193819 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5101787223731646471, guid: 147d9a89b2b9fda4986922555995c3fc, type: 3}
   m_PrefabInstance: {fileID: 4393831241360101852}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &5574019168463214827

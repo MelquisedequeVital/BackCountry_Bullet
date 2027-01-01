@@ -5,9 +5,10 @@ Personagem jogável: **Severino** (ex-cangaceiro, braço mecânico).
 ## Controles
 - **W A S D** — andar | **mouse** — câmera
 - **E** — falar com NPCs
-- **Q** — sacar / guardar a arma (armado: anda mais devagar e não corre)
+- **Q** — sacar / guardar a arma (só fica mais lento enquanto mira)
 - **Botão esquerdo** — atirar (5 tiros, recarga automática)
-- **Botão direito** — esquivar (armado: esquiva direcional sem largar a arma | desarmado: mergulho com invencibilidade)
+- **Botão direito (segurar)** — mirar (anda mais devagar e não corre)
+- **Ctrl esquerdo** — esquivar (armado: esquiva direcional sem largar a arma | desarmado: mergulho com invencibilidade)
 
 > Para montar as cenas no Unity, siga o **`Assets/Documentacao/01_GuiaDeMontagemDasCenas.md`**.
 

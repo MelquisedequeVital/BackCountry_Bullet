@@ -79,11 +79,12 @@ Textos tirados do roteiro (`Assets/Roteiro/Tutorial/`). Podem mudar o visual à 
 | Tecla | Ação |
 |---|---|
 | W A S D | andar |
-| Shift | correr (só desarmado) |
+| Shift | correr (menos enquanto mira) |
 | Mouse | olhar em volta |
 | Q | sacar / guardar a arma |
 | Botão esquerdo | atirar (5 tiros, recarrega sozinha) |
-| Botão direito | esquivar (armado: passo para o lado; desarmado: mergulho invencível) |
+| Botão direito (segurar) | mirar (mais lento, sem correr) |
+| Ctrl esquerdo | esquivar (armado: passo para o lado; desarmado: mergulho invencível) |
 | E | falar com NPCs / passar as falas |
 | Esc | pausar |
 

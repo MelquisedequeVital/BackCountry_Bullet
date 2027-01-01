@@ -41,8 +41,8 @@ public class DisparoRaycast : MonoBehaviour, IReacaoAoTiro
 
         Ray raio = CriarRaioDoCentroDaTela();
 
-        if (BuscarPrimeiroAcerto(raio, out RaycastHit acerto))
-            RegistrarAcerto(raio, acerto);
+        if (BuscarPrimeiroAcerto(raio, out RaycastHit acerto, out PontoDaCabeca cabeca))
+            RegistrarAcerto(raio, acerto, cabeca);
         else
             RegistrarErro(raio);
     }
@@ -54,15 +54,20 @@ public class DisparoRaycast : MonoBehaviour, IReacaoAoTiro
 
     // Pega o objeto mais próximo que o raio atravessa, ignorando o próprio atirador
     // (a câmera fica atrás do ombro, então o raio pode passar pelo corpo do jogador).
-    private bool BuscarPrimeiroAcerto(Ray raio, out RaycastHit maisProximo)
+    // "cabeca" vem preenchida quando o mesmo raio passa pela cabeça do inimigo acertado: a cápsula do corpo envolve
+    // a cabeça e é sempre tocada primeiro, por isso a cabeça é conferida à parte. Continua sendo um acerto só.
+    private bool BuscarPrimeiroAcerto(Ray raio, out RaycastHit maisProximo, out PontoDaCabeca cabeca)
     {
-        RaycastHit[] acertos = Physics.RaycastAll(raio, alcance, camadasAtingiveis, QueryTriggerInteraction.Ignore);
+        RaycastHit[] acertos = Physics.RaycastAll(raio, alcance, camadasAtingiveis, QueryTriggerInteraction.Collide);
         maisProximo = default;
+        cabeca = null;
         float menorDistancia = float.MaxValue;
 
         foreach (RaycastHit acerto in acertos)
         {
             if (acerto.collider.transform.IsChildOf(transform)) continue;
+            // Gatilhos não param a bala, a não ser a cabeça (na animação ela pode sair um pouco da cápsula do corpo)
+            if (acerto.collider.isTrigger && !acerto.collider.TryGetComponent<PontoDaCabeca>(out _)) continue;
 
             if (acerto.distance < menorDistancia)
             {
@@ -71,28 +76,39 @@ public class DisparoRaycast : MonoBehaviour, IReacaoAoTiro
             }
         }
 
-        return menorDistancia < float.MaxValue;
+        if (menorDistancia == float.MaxValue) return false;
+
+        IDanificavel alvo = maisProximo.collider.GetComponentInParent<IDanificavel>();
+        if (alvo == null) return true;
+
+        foreach (RaycastHit acerto in acertos)
+        {
+            if (acerto.collider.TryGetComponent(out PontoDaCabeca ponto) && acerto.collider.GetComponentInParent<IDanificavel>() == alvo)
+                cabeca = ponto;
+        }
+        return true;
     }
 
-    private void RegistrarAcerto(Ray raio, RaycastHit acerto)
+    private void RegistrarAcerto(Ray raio, RaycastHit acerto, PontoDaCabeca cabeca)
     {
         if (mostrarLinhaDeTeste)
         {
             Debug.DrawLine(raio.origin, acerto.point, Color.red, 1f);
-            Debug.Log($"Acertou: {acerto.collider.name}", acerto.collider);
+            Debug.Log($"Acertou: {acerto.collider.name}{(cabeca != null ? " (cabeça)" : "")}", acerto.collider);
         }
 
-        CausarDano(raio, acerto);
+        CausarDano(raio, acerto, cabeca);
         AoAcertar?.Invoke(acerto);
     }
 
     // Procura a Vida no objeto atingido ou nos "pais" dele (o colisor pode estar num filho do robô)
-    private void CausarDano(Ray raio, RaycastHit acerto)
+    // O dano é aplicado uma única vez por tiro, já com o multiplicador da cabeça. Tudo em float: 25 x 1,25 = 31,25, sem arredondar.
+    private void CausarDano(Ray raio, RaycastHit acerto, PontoDaCabeca cabeca)
     {
         IDanificavel alvo = acerto.collider.GetComponentInParent<IDanificavel>();
 
         if (alvo != null && alvo.EstaVivo)
-            alvo.ReceberDano(dano, acerto.point, raio.direction);
+            alvo.ReceberDano(cabeca != null ? dano * cabeca.MultiplicadorAtual : dano, acerto.point, raio.direction);
     }
 
     private void RegistrarErro(Ray raio)

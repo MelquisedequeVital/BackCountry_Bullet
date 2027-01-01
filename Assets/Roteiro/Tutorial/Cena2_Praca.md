@@ -14,7 +14,7 @@
 **SEVERINO:** E onde eu acho esse Coronel?
 **VÉIO BENTO:** Naquela torre alta, lá no fim da estrada. Mas logo ali na frente, saindo do parque, tem mais bicho dele, uns roxos. Esses não brigam de perto, não: jogam bola de energia. Bola daquela não se segura com o peito. Pula pro lado, sem largar a espingarda.
 
-> **[DICA]** Com a arma na mão, aperte o **botão direito do mouse** + uma direção para **esquivar sem guardar a arma**.
+> **[DICA]** Com a arma na mão, aperte o **Ctrl esquerdo** + uma direção para **esquivar sem guardar a arma**.
 
 *Severino segue pela estrada e encontra os **Robôs Roxos**.*
 

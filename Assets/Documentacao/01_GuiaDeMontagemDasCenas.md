@@ -37,7 +37,7 @@ O tutorial tem 4 partes, uma depois da outra. Cada parte ensina uma mecânica co
 | Parte | Lugar | NPC (quem ensina) | Mecânica | Inimigos |
 |---|---|---|---|---|
 | Cena 1 | Bar | **NPCTutorial1** (Seu Zé) | andar, câmera, sacar a arma (Q), atirar | **2× InimigoTutorial1** (robô azul) |
-| Cena 2 | Praça da vila | **NPCTutorial2** (Véio Bento) | esquiva **armado** (botão direito) | **3× InimigoTutorial2** (robô roxo) |
+| Cena 2 | Praça da vila | **NPCTutorial2** (Véio Bento) | esquiva **armado** (Ctrl esquerdo) | **3× InimigoTutorial2** (robô roxo) |
 | Cena 3 | Portão da NimbusCorp | **NPCTutorial3** (Dona Socorro) | esquiva **desarmado** (mergulho) | **1× InimigoTutorial3** (robô laranja) |
 | Cena 4 | Torre de resfriamento | **NPCBoss** (Coronel Silício) | usar tudo | **1× Boss** (Super Mecha) |
 

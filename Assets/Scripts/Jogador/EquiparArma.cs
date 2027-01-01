@@ -1,6 +1,7 @@
 using StarterAssets;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 public class EquiparArma : MonoBehaviour, IEstadoArma
 {
@@ -25,10 +26,18 @@ public class EquiparArma : MonoBehaviour, IEstadoArma
     public float poseDeMiraNaEsquiva = 0.85f;
 
     [Header("Movimento Armado")]
-    [Tooltip("Velocidade de andar/correr com a arma na mão (1 = normal, 0.5 = metade). " +
-             "Armado o personagem é mais lento: para escapar de ataques fortes é preciso guardar a arma.")]
+    [Tooltip("Velocidade com a arma na mão, sem mirar (1 = igual a desarmado)")]
     [Range(0.2f, 1f)]
-    public float velocidadeArmado = 0.5f;
+    public float velocidadeSemMirar = 1f;
+
+    [Tooltip("Velocidade enquanto mira, segurando o botão direito do mouse (1 = normal, 0.5 = metade). Mirando não dá para correr.")]
+    [Range(0.2f, 1f)]
+    [FormerlySerializedAs("velocidadeArmado")]
+    public float velocidadeMirando = 0.5f;
+
+    [Tooltip("Rapidez da mudança de velocidade ao começar e parar de mirar (8 = cerca de 0,12 s)")]
+    [Min(0.5f)]
+    public float transicaoDaMira = 8f;
 
     [Header("Alinhamento da Pose (Correção Mixamo)")]
     [Tooltip("Corrige a arma apontando para a esquerda/direita")]
@@ -50,11 +59,15 @@ public class EquiparArma : MonoBehaviour, IEstadoArma
     // Implementação da interface IEstadoArma (usada pelo sistema de tiro)
     public bool EstaArmado => estaArmado;
 
+    /// <summary>Com a arma na mão e segurando o botão de mirar.</summary>
+    public bool EstaMirando { get; private set; }
+
     private Animator animator;
     private IEstadoEsquiva estadoEsquiva;
     private IControleMovimento controleMovimento;
+    private IControleMira controleMira;
     private IDerrubavel derrubavel;
-    private float fatorArmado; // 0 = desarmado, 1 = armado (muda aos poucos)
+    private float fatorMirando; // 0 = sem mirar, 1 = mirando (muda aos poucos)
     private Transform ossoPeito;
     private int indiceCamada;
     private float pesoAtual;
@@ -71,7 +84,7 @@ public class EquiparArma : MonoBehaviour, IEstadoArma
         VerificarComandoTeclado();
         AtualizarVisibilidadeArma();
         AtualizarPoseAnimacao();
-        AtualizarVelocidadeDeMovimento();
+        AtualizarMira();
     }
 
     // Roda após o Animator calcular a pose do frame para alinhar o tronco
@@ -86,6 +99,7 @@ public class EquiparArma : MonoBehaviour, IEstadoArma
         animator = GetComponent<Animator>();
         estadoEsquiva = GetComponent<IEstadoEsquiva>();
         controleMovimento = GetComponent<IControleMovimento>();
+        controleMira = GetComponent<IControleMira>();
         derrubavel = GetComponent<IDerrubavel>();
         indiceCamada = animator.GetLayerIndex(nomeCamadaArmas);
         ossoPeito = animator.GetBoneTransform(HumanBodyBones.Chest);
@@ -174,15 +188,27 @@ public class EquiparArma : MonoBehaviour, IEstadoArma
         ossoPeito.Rotate(transform.right, ajusteVertical * pesoAtual, Space.World);
     }
 
-    // 8. Armado o personagem anda mais devagar e não corre (a troca é suave, no mesmo ritmo dos braços)
-    private void AtualizarVelocidadeDeMovimento()
+    // 8. Só mirando o personagem anda mais devagar e não corre. A troca é curta e suave,
+    //    e a sensibilidade do mouse acompanha (cada uma tem o seu ajuste no menu).
+    private void AtualizarMira()
     {
-        if (controleMovimento == null) return;
+        EstaMirando = JogadorQuerMirar();
+        fatorMirando = Mathf.MoveTowards(fatorMirando, EstaMirando ? 1f : 0f, transicaoDaMira * Time.deltaTime);
 
-        controleMovimento.CorridaPermitida = !estaArmado;
+        if (controleMovimento != null)
+        {
+            controleMovimento.CorridaPermitida = !EstaMirando;
+            controleMovimento.MultiplicadorDeVelocidade = Mathf.Lerp(estaArmado ? velocidadeSemMirar : 1f, velocidadeMirando, fatorMirando);
+        }
 
-        fatorArmado = Mathf.MoveTowards(fatorArmado, estaArmado ? 1f : 0f, velocidadeTransicao * Time.deltaTime);
-        controleMovimento.MultiplicadorDeVelocidade = Mathf.Lerp(1f, velocidadeArmado, fatorArmado);
+        if (controleMira != null)
+            controleMira.SensibilidadeDoMouse = Mathf.Lerp(SensibilidadeDaCamera.Normal, SensibilidadeDaCamera.AoMirar, fatorMirando);
+    }
+
+    private bool JogadorQuerMirar()
+    {
+        if (!estaArmado || EstaEsquivando() || EstaDerrubado() || CaixaDeDialogo.EstaAberta || FluxoDoJogo.JogoParado) return false;
+        return Mouse.current != null && Mouse.current.rightButton.isPressed;
     }
 
     private float CalcularPesoAlvo()

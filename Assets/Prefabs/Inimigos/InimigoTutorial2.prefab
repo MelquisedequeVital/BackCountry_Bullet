@@ -1,5 +1,72 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6720770102512352432
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4781815069737140834}
+  - component: {fileID: 9201637576804769317}
+  - component: {fileID: 897104028477537634}
+  m_Layer: 6
+  m_Name: ColisorDaCabeca
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4781815069737140834
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6720770102512352432}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.029522289, y: 0.70649016, z: 0.029522289, w: 0.7064903}
+  m_LocalPosition: {x: -0.14912176, y: 0.10310142, z: 0.00000010088029}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6922512139443570743}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &9201637576804769317
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6720770102512352432}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.47, y: 0.27, z: 0.49}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &897104028477537634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6720770102512352432}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81100703c63f49640afffeedf967242a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PontoDaCabeca
+  multiplicador: 1.25
 --- !u!1001 &7283117083575390283
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -154,7 +221,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -8862133559250773892, guid: 7c76eb355ed6c73468840f111fa9d5a2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4781815069737140834}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7c76eb355ed6c73468840f111fa9d5a2, type: 3}
       insertIndex: -1
@@ -175,6 +245,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 6815302744196208352}
   m_SourcePrefab: {fileID: 100100000, guid: 7c76eb355ed6c73468840f111fa9d5a2, type: 3}
+--- !u!4 &6922512139443570743 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8862133559250773892, guid: 7c76eb355ed6c73468840f111fa9d5a2, type: 3}
+  m_PrefabInstance: {fileID: 7283117083575390283}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &7625647189961354522 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 7c76eb355ed6c73468840f111fa9d5a2, type: 3}
@@ -292,6 +367,10 @@ MonoBehaviour:
   corDaVidaBaixa: {r: 0.9, g: 0.2, b: 0.2, a: 1}
   tamanhoNaTela: {x: 320, y: 24}
   margem: {x: 40, y: 40}
+  nomeNaBarra: Super Mecha
+  tamanhoDaBarraDoChefe: {x: 900, y: 22}
+  distanciaDeBaixo: 50
+  tamanhoDoNome: 26
   tamanhoNoMundo: {x: 1, y: 0.1}
   alturaAcimaDaCabeca: 0.3
   esconderComVidaCheia: 0

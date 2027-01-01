@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Tela de Configurações do menu principal: abas Áudio (volume geral), Imagem (tela cheia, resolução e iluminação)
-/// e Controles (só a lista de teclas). As escolhas ficam salvas (PlayerPrefs) e são reaplicadas
+/// e Controles (sensibilidade do mouse e a lista de teclas). As escolhas ficam salvas (PlayerPrefs) e são reaplicadas
 /// sozinhas toda vez que o jogo abre, em qualquer cena.
 /// Ligue o botão Configurações em Abrir() e o Voltar em Fechar(). Os botões das abas chamam MostrarAba(0, 1 ou 2).
 /// </summary>
@@ -30,6 +30,12 @@ public class MenuConfiguracoes : MonoBehaviour
     public TMP_Dropdown dropdownResolucao;
     [Tooltip("Manhã / Tarde / Noite (a escolha fica salva; na pausa muda na hora)")]
     public TMP_Dropdown dropdownIluminacao;
+
+    [Header("Controles")]
+    public Slider sliderSensibilidadeNormal;
+    public TMP_Text textoSensibilidadeNormal;
+    public Slider sliderSensibilidadeMirar;
+    public TMP_Text textoSensibilidadeMirar;
 
     private readonly List<Vector2Int> resolucoes = new List<Vector2Int>();
 
@@ -107,12 +113,45 @@ public class MenuConfiguracoes : MonoBehaviour
         IluminacaoDoJogo.Escolhido = (IluminacaoDoJogo.Periodo)Mathf.Clamp(indice, 0, 2);
     }
 
+    public void MudarSensibilidadeNormal(float valor)
+    {
+        SensibilidadeDaCamera.Normal = valor;
+        AtualizarSensibilidade();
+    }
+
+    public void MudarSensibilidadeMirar(float valor)
+    {
+        SensibilidadeDaCamera.AoMirar = valor;
+        AtualizarSensibilidade();
+    }
+
+    /// <summary>Botão "Restaurar padrão" da aba Controles.</summary>
+    public void RestaurarSensibilidade()
+    {
+        SensibilidadeDaCamera.RestaurarPadrao();
+        AtualizarSensibilidade();
+    }
+
+    void AtualizarSensibilidade()
+    {
+        MostrarSensibilidade(sliderSensibilidadeNormal, textoSensibilidadeNormal, SensibilidadeDaCamera.Normal);
+        MostrarSensibilidade(sliderSensibilidadeMirar, textoSensibilidadeMirar, SensibilidadeDaCamera.AoMirar);
+    }
+
+    static void MostrarSensibilidade(Slider slider, TMP_Text texto, float valor)
+    {
+        if (slider != null) slider.SetValueWithoutNotify(valor);
+        if (texto != null) texto.text = valor.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + "x";
+    }
+
     // Preenche os campos com o que está valendo agora, sem disparar os eventos de mudança
     void AtualizarCampos()
     {
         float volume = PlayerPrefs.GetFloat(ChaveVolume, AudioListener.volume);
         if (sliderVolume != null) sliderVolume.SetValueWithoutNotify(volume);
         if (textoVolume != null) textoVolume.text = Mathf.RoundToInt(volume * 100f) + "%";
+
+        AtualizarSensibilidade();
 
         if (toggleTelaCheia != null) toggleTelaCheia.SetIsOnWithoutNotify(Screen.fullScreen);
 

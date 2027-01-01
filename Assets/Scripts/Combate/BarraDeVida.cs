@@ -252,9 +252,7 @@ public class BarraDeVida : MonoBehaviour
     // Rastro embaixo e vida por cima, ambos crescendo da esquerda para a direita
     private void CriarBarras(RectTransform fundo, int divisoes)
     {
-        Outline borda = fundo.gameObject.AddComponent<Outline>();
-        borda.effectColor = corDaBorda;
-        borda.effectDistance = new Vector2(1f, -1f);
+        CriarBorda(fundo);
 
         rastro = CriarImagem("Rastro", fundo, corDoRastro);
         Esticar(rastro, Borda);
@@ -266,6 +264,27 @@ public class BarraDeVida : MonoBehaviour
         imagemDaVida.sprite = SpriteComBrilho();
 
         CriarDivisoes(fundo, divisoes);
+    }
+
+    private void CriarBorda(RectTransform fundo)
+    {
+        const float espessura = 1f;
+        var lados = new (string nome, Vector2 min, Vector2 max, Vector2 offsetMin, Vector2 offsetMax)[]
+        {
+            ("Borda Cima", new Vector2(0f, 1f), Vector2.one, new Vector2(-espessura, 0f), new Vector2(espessura, espessura)),
+            ("Borda Baixo", Vector2.zero, new Vector2(1f, 0f), new Vector2(-espessura, -espessura), new Vector2(espessura, 0f)),
+            ("Borda Esquerda", Vector2.zero, new Vector2(0f, 1f), new Vector2(-espessura, 0f), Vector2.zero),
+            ("Borda Direita", new Vector2(1f, 0f), Vector2.one, Vector2.zero, new Vector2(espessura, 0f)),
+        };
+
+        foreach (var lado in lados)
+        {
+            RectTransform borda = CriarImagem(lado.nome, fundo, corDaBorda);
+            borda.anchorMin = lado.min;
+            borda.anchorMax = lado.max;
+            borda.offsetMin = lado.offsetMin;
+            borda.offsetMax = lado.offsetMax;
+        }
     }
 
     private void CriarDivisoes(RectTransform fundo, int divisoes)

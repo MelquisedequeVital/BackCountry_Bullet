@@ -28,6 +28,16 @@ public class BarraDeVida : MonoBehaviour
     [Range(0f, 1f)]
     public float vidaBaixa = 0.3f;
     public Color corDaVidaBaixa = new Color(0.9f, 0.2f, 0.2f);
+    [Tooltip("Cor da borda fininha em volta da barra")]
+    public Color corDaBorda = new Color(1f, 1f, 1f, 0.2f);
+
+    [Header("Divisões (risquinhos que ajudam a ler quanto falta)")]
+    [Tooltip("Em quantas partes a barra do HUD é dividida (0 = sem risquinhos)")]
+    [Min(0)]
+    public int divisoesNoHud = 4;
+    [Tooltip("Em quantas partes a barra do chefe é dividida (0 = sem risquinhos)")]
+    [Min(0)]
+    public int divisoesNoChefe = 10;
 
     [Header("HUD (canto da tela)")]
     [Tooltip("Tamanho da barra em pixels (numa tela 1920x1080)")]
@@ -61,8 +71,16 @@ public class BarraDeVida : MonoBehaviour
     [Tooltip("Velocidade com que o rastro desce (fração da barra por segundo)")]
     [Min(0.01f)]
     public float velocidadeDoRastro = 0.6f;
+    [Tooltip("A vida pisca em branco ao levar dano por tantos segundos (0 = não pisca)")]
+    [Min(0f)]
+    public float tempoDaPiscada = 0.15f;
+    [Tooltip("Com a vida baixa, a barra pulsa tantas vezes por segundo (0 = não pulsa)")]
+    [Min(0f)]
+    public float pulsacaoDaVidaBaixa = 2f;
 
     private const float Borda = 3f; // espaço (em pixels) entre o fundo e o preenchimento
+
+    private static Sprite spriteComBrilho;
 
     private Vida vida;
     private GameObject raiz;
@@ -78,6 +96,7 @@ public class BarraDeVida : MonoBehaviour
     private float valorDoRastro = 1f;
     private float ultimaPorcentagem = 1f;
     private float rastroDesceEm;
+    private float piscada;
 
     void Awake()
     {
@@ -100,7 +119,11 @@ public class BarraDeVida : MonoBehaviour
             case Posicao.ChefeEmbaixo: MontarChefeEmbaixo(); break;
             default: MontarAcimaDaCabeca(); break;
         }
+
+        vida.AoReceberDano += AoReceberDano;
     }
+
+    private void AoReceberDano(float quantidade, Vector3 ponto, Vector3 direcao) => piscada = 1f;
 
     /// <summary>Troca o nome mostrado na barra do chefe (também pode ser mudado no Inspector).</summary>
     public void DefinirNome(string novoNome)
@@ -134,6 +157,8 @@ public class BarraDeVida : MonoBehaviour
 
     void OnDestroy()
     {
+        if (vida != null) vida.AoReceberDano -= AoReceberDano;
+
         // As barras da tela não são filhas do personagem, então precisam ser apagadas junto com ele
         if (raiz != null && EstaNaTela)
             Destroy(raiz);
@@ -153,7 +178,7 @@ public class BarraDeVida : MonoBehaviour
         fundo.anchoredPosition = new Vector2(margem.x, -margem.y);
         fundo.sizeDelta = tamanhoNaTela;
 
-        CriarBarras(fundo);
+        CriarBarras(fundo, divisoesNoHud);
     }
 
     // Barra larga centralizada embaixo, com o nome do chefe logo em cima
@@ -166,7 +191,7 @@ public class BarraDeVida : MonoBehaviour
         fundo.anchoredPosition = new Vector2(0f, distanciaDeBaixo);
         fundo.sizeDelta = tamanhoDaBarraDoChefe;
 
-        CriarBarras(fundo);
+        CriarBarras(fundo, divisoesNoChefe);
 
         var objetoTexto = new GameObject("Nome", typeof(RectTransform), typeof(Text));
         objetoTexto.transform.SetParent(raiz.transform, false);
@@ -221,18 +246,64 @@ public class BarraDeVida : MonoBehaviour
         RectTransform fundo = CriarImagem("Fundo", raiz.transform, corDoFundo);
         Esticar(fundo, 0f);
 
-        CriarBarras(fundo);
+        CriarBarras(fundo, 0);
     }
 
     // Rastro embaixo e vida por cima, ambos crescendo da esquerda para a direita
-    private void CriarBarras(RectTransform fundo)
+    private void CriarBarras(RectTransform fundo, int divisoes)
     {
+        Outline borda = fundo.gameObject.AddComponent<Outline>();
+        borda.effectColor = corDaBorda;
+        borda.effectDistance = new Vector2(1f, -1f);
+
         rastro = CriarImagem("Rastro", fundo, corDoRastro);
         Esticar(rastro, Borda);
+        rastro.GetComponent<Image>().sprite = SpriteComBrilho();
 
         preenchimento = CriarImagem("Vida", fundo, corDaVida);
         Esticar(preenchimento, Borda);
         imagemDaVida = preenchimento.GetComponent<Image>();
+        imagemDaVida.sprite = SpriteComBrilho();
+
+        CriarDivisoes(fundo, divisoes);
+    }
+
+    private void CriarDivisoes(RectTransform fundo, int divisoes)
+    {
+        for (int i = 1; i < divisoes; i++)
+        {
+            RectTransform risco = CriarImagem($"Divisao {i}", fundo, new Color(0f, 0f, 0f, 0.45f));
+            float x = (float)i / divisoes;
+            risco.anchorMin = new Vector2(x, 0f);
+            risco.anchorMax = new Vector2(x, 1f);
+            risco.pivot = new Vector2(0.5f, 0.5f);
+            risco.offsetMin = new Vector2(-1f, Borda);
+            risco.offsetMax = new Vector2(1f, -Borda);
+        }
+    }
+
+    private static Sprite SpriteComBrilho()
+    {
+        if (spriteComBrilho != null) return spriteComBrilho;
+
+        const int altura = 32;
+        var textura = new Texture2D(1, altura, TextureFormat.RGBA32, false)
+        {
+            name = "Barra com brilho",
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Bilinear
+        };
+        for (int y = 0; y < altura; y++)
+        {
+            float t = y / (altura - 1f);
+            float claridade = Mathf.Lerp(0.62f, 1f, t);
+            if (t > 0.7f && t < 0.85f) claridade = 1.15f;
+            textura.SetPixel(0, y, new Color(Mathf.Min(claridade, 1f), Mathf.Min(claridade, 1f), Mathf.Min(claridade, 1f), 1f));
+        }
+        textura.Apply();
+
+        spriteComBrilho = Sprite.Create(textura, new Rect(0f, 0f, 1f, altura), new Vector2(0.5f, 0.5f));
+        return spriteComBrilho;
     }
 
     // Topo do personagem: usa o tamanho do modelo 3D (ou do colisor, se não houver modelo)
@@ -280,7 +351,16 @@ public class BarraDeVida : MonoBehaviour
     private void AtualizarPreenchimento(float porcentagem)
     {
         preenchimento.anchorMax = new Vector2(porcentagem, 1f);
-        imagemDaVida.color = (vidaBaixa > 0f && porcentagem <= vidaBaixa) ? corDaVidaBaixa : corDaVida;
+
+        Color cor = corDaVida;
+        if (vidaBaixa > 0f && porcentagem <= vidaBaixa)
+        {
+            float pulso = pulsacaoDaVidaBaixa > 0f ? Mathf.PingPong(Time.time * pulsacaoDaVidaBaixa * 2f, 1f) : 0f;
+            cor = Color.Lerp(corDaVidaBaixa, Color.Lerp(corDaVidaBaixa, Color.white, 0.35f), pulso);
+        }
+
+        piscada = tempoDaPiscada > 0f ? Mathf.MoveTowards(piscada, 0f, Time.deltaTime / tempoDaPiscada) : 0f;
+        imagemDaVida.color = Color.Lerp(cor, Color.white, piscada);
     }
 
     // O rastro fica parado um instante depois do dano e então desce até a vida atual

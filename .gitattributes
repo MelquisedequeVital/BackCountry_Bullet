@@ -169,6 +169,8 @@ Packages/packages-lock.json linguist-generated
 
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
+# NavMesh assado e binario: com eol=lf o git remove bytes e o arquivo nao carrega
+NavMesh-*.asset        binary
 
 #TerrainData
 *TerrainData*.asset lfs

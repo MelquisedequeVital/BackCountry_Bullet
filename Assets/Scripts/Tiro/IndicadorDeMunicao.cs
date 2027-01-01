@@ -2,8 +2,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Mostra no HUD quantos tiros restam na carga (uma "balinha" por tiro) e, durante a recarga,
-/// uma barra enchendo com o texto "RECARREGANDO".
+/// Mostra no HUD quantos tiros restam na carga (uma bala por tiro; a gasta fica meio transparente) e,
+/// durante a recarga, as balas subindo uma por uma com o texto "RECARREGANDO".
 /// Monta-se sozinho; por padrão fica logo abaixo da barra de vida do jogador.
 /// Coloque no mesmo objeto que tem o componente CargaDaArma.
 /// </summary>
@@ -11,24 +11,50 @@ public class IndicadorDeMunicao : MonoBehaviour
 {
     [Header("Posição (pixels, numa tela 1920x1080)")]
     [Tooltip("Distância da borda esquerda e de cima. O padrão fica embaixo da barra de vida.")]
-    public Vector2 margem = new Vector2(40f, 74f);
+    public Vector2 margem = new Vector2(40f, 80f);
 
-    [Tooltip("Tamanho de cada balinha")]
-    public Vector2 tamanhoDaBala = new Vector2(14f, 26f);
+    [Tooltip("Tamanho de cada bala")]
+    public Vector2 tamanhoDaBala = new Vector2(18f, 56f);
 
-    [Tooltip("Espaço entre as balinhas")]
-    public float espacamento = 6f;
+    [Tooltip("Espaço entre as balas")]
+    public float espacamento = 8f;
 
-    [Header("Cores")]
-    public Color corCheia = new Color(1f, 0.85f, 0.35f);
-    public Color corVazia = new Color(1f, 1f, 1f, 0.15f);
-    public Color corDaRecarga = new Color(1f, 0.85f, 0.35f, 0.9f);
+    [Header("Aparência")]
+    [Tooltip("Imagem da bala. Vazio = usa a BalaDeCarabina (Assets/UI/HUD/Resources)")]
+    public Sprite spriteDaBala;
+
+    [Tooltip("Quanto a bala gasta continua aparecendo (0 = some, 1 = igual à cheia)")]
+    [Range(0f, 1f)]
+    public float opacidadeDaGasta = 0.22f;
+
+    [Tooltip("Tempo (segundos) para a bala disparada ficar transparente")]
+    [Min(0.01f)]
+    public float tempoParaApagar = 0.15f;
+
+    [Tooltip("Quanto a bala \"pula\" ao terminar de subir na recarga (0 = nada)")]
+    [Range(0f, 0.5f)]
+    public float puloAoEncaixar = 0.18f;
+
+    public Color corDoTexto = new Color(1f, 0.85f, 0.35f);
+
+    private const string SpritePadrao = "BalaDeCarabina";
+
+    private class Espaco
+    {
+        public Image sombra;
+        public RectTransform bala;
+        public Image imagemDaBala;
+        public float subida = 1f;
+        public float opacidade = 1f;
+        public float pulo;
+    }
 
     private IMunicao municao;
     private GameObject canvas;
-    private Image[] balas;
-    private GameObject painelDeRecarga;
-    private RectTransform preenchimentoDaRecarga;
+    private Espaco[] espacos;
+    private Text textoDeRecarga;
+    private bool estavaRecarregando;
+    private int tirosNoComecoDaRecarga;
 
     void Awake()
     {
@@ -42,6 +68,11 @@ public class IndicadorDeMunicao : MonoBehaviour
 
     void Start()
     {
+        if (spriteDaBala == null)
+            spriteDaBala = Resources.Load<Sprite>(SpritePadrao);
+        if (spriteDaBala == null)
+            Debug.LogWarning($"IndicadorDeMunicao: sprite '{SpritePadrao}' não encontrado em nenhuma pasta Resources; usando retângulos.", this);
+
         Montar();
     }
 
@@ -55,16 +86,61 @@ public class IndicadorDeMunicao : MonoBehaviour
         if (canvas == null) return;
 
         bool recarregando = municao.Recarregando;
-        painelDeRecarga.SetActive(recarregando);
+        if (recarregando && !estavaRecarregando)
+            tirosNoComecoDaRecarga = municao.TirosRestantes;
+        estavaRecarregando = recarregando;
 
-        for (int i = 0; i < balas.Length; i++)
+        for (int i = 0; i < espacos.Length; i++)
         {
-            balas[i].enabled = !recarregando;
-            balas[i].color = i < municao.TirosRestantes ? corCheia : corVazia;
+            if (recarregando && i >= tirosNoComecoDaRecarga)
+                AtualizarSubindo(espacos[i], i);
+            else
+                AtualizarParada(espacos[i], i < municao.TirosRestantes);
+
+            Aplicar(espacos[i]);
         }
 
+        textoDeRecarga.enabled = recarregando;
         if (recarregando)
-            preenchimentoDaRecarga.anchorMax = new Vector2(municao.ProgressoDaRecarga, 1f);
+        {
+            Color cor = corDoTexto;
+            cor.a = Mathf.Lerp(0.45f, 1f, Mathf.PingPong(Time.unscaledTime * 2.5f, 1f));
+            textoDeRecarga.color = cor;
+        }
+    }
+
+    private void AtualizarSubindo(Espaco espaco, int indice)
+    {
+        int faltando = espacos.Length - tirosNoComecoDaRecarga;
+        float t = faltando > 0
+            ? Mathf.Clamp01(municao.ProgressoDaRecarga * faltando - (indice - tirosNoComecoDaRecarga))
+            : 1f;
+
+        float subidaAnterior = espaco.subida;
+        espaco.subida = 1f - Mathf.Pow(1f - t, 3f);
+        espaco.opacidade = 1f;
+
+        if (subidaAnterior < 1f && espaco.subida >= 1f)
+            espaco.pulo = 1f;
+    }
+
+    private void AtualizarParada(Espaco espaco, bool cheia)
+    {
+        if (espaco.subida < 1f) espaco.pulo = 1f;
+        espaco.subida = 1f;
+        espaco.opacidade = Mathf.MoveTowards(espaco.opacidade, cheia ? 1f : 0f, Time.deltaTime / tempoParaApagar);
+    }
+
+    private void Aplicar(Espaco espaco)
+    {
+        espaco.pulo = Mathf.MoveTowards(espaco.pulo, 0f, Time.deltaTime * 6f);
+
+        espaco.bala.anchoredPosition = new Vector2(0f, -(1f - espaco.subida) * tamanhoDaBala.y);
+        espaco.bala.localScale = Vector3.one * (1f + puloAoEncaixar * espaco.pulo);
+
+        Color cor = espaco.imagemDaBala.color;
+        cor.a = espaco.opacidade;
+        espaco.imagemDaBala.color = cor;
     }
 
     // =====================================================================
@@ -84,62 +160,73 @@ public class IndicadorDeMunicao : MonoBehaviour
         escalador.matchWidthOrHeight = 0.5f;
 
         MontarBalas();
-        MontarPainelDeRecarga();
+        MontarTextoDeRecarga();
     }
 
     private void MontarBalas()
     {
-        balas = new Image[municao.Capacidade];
-        for (int i = 0; i < balas.Length; i++)
+        Color corDaBala = spriteDaBala != null ? Color.white : new Color(1f, 0.85f, 0.35f);
+        Color corDaSombra = corDaBala;
+        corDaSombra.a = opacidadeDaGasta;
+
+        espacos = new Espaco[municao.Capacidade];
+        for (int i = 0; i < espacos.Length; i++)
         {
-            RectTransform bala = CriarImagem($"Bala {i + 1}", canvas.transform, corCheia);
-            AncorarNoCanto(bala, margem + new Vector2(i * (tamanhoDaBala.x + espacamento), 0f), tamanhoDaBala);
-            balas[i] = bala.GetComponent<Image>();
+            var objetoDaMascara = new GameObject($"Bala {i + 1}", typeof(RectTransform), typeof(RectMask2D));
+            objetoDaMascara.transform.SetParent(canvas.transform, false);
+            RectTransform mascara = (RectTransform)objetoDaMascara.transform;
+            Vector2 folga = new Vector2(tamanhoDaBala.x * 0.5f, tamanhoDaBala.y * 0.4f);
+            Vector2 posicao = margem + new Vector2(i * (tamanhoDaBala.x + espacamento) - folga.x * 0.5f, -folga.y);
+            AncorarNoCanto(mascara, posicao, tamanhoDaBala + folga);
+
+            var espaco = new Espaco();
+            espaco.sombra = CriarImagemDaBala("Gasta", mascara, corDaSombra).GetComponent<Image>();
+            espaco.bala = CriarImagemDaBala("Cheia", mascara, corDaBala);
+            espaco.imagemDaBala = espaco.bala.GetComponent<Image>();
+            espacos[i] = espaco;
         }
     }
 
-    // Barra do mesmo tamanho da fileira de balas, com o texto por cima
-    private void MontarPainelDeRecarga()
-    {
-        float largura = municao.Capacidade * (tamanhoDaBala.x + espacamento) - espacamento;
-        var tamanho = new Vector2(Mathf.Max(largura, 160f), tamanhoDaBala.y);
-
-        RectTransform fundo = CriarImagem("Recarga", canvas.transform, new Color(0f, 0f, 0f, 0.6f));
-        AncorarNoCanto(fundo, margem, tamanho);
-        painelDeRecarga = fundo.gameObject;
-
-        preenchimentoDaRecarga = CriarImagem("Progresso", fundo, corDaRecarga);
-        preenchimentoDaRecarga.anchorMin = Vector2.zero;
-        preenchimentoDaRecarga.anchorMax = new Vector2(0f, 1f);
-        preenchimentoDaRecarga.offsetMin = preenchimentoDaRecarga.offsetMax = Vector2.zero;
-
-        var objetoTexto = new GameObject("Texto", typeof(RectTransform), typeof(Text));
-        objetoTexto.transform.SetParent(fundo, false);
-        RectTransform rectTexto = (RectTransform)objetoTexto.transform;
-        rectTexto.anchorMin = Vector2.zero;
-        rectTexto.anchorMax = Vector2.one;
-        rectTexto.offsetMin = rectTexto.offsetMax = Vector2.zero;
-
-        Text texto = objetoTexto.GetComponent<Text>();
-        texto.text = "RECARREGANDO";
-        texto.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        texto.fontSize = 16;
-        texto.fontStyle = FontStyle.Bold;
-        texto.alignment = TextAnchor.MiddleCenter;
-        texto.color = Color.white;
-        texto.raycastTarget = false;
-
-        painelDeRecarga.SetActive(false);
-    }
-
-    private static RectTransform CriarImagem(string nome, Transform pai, Color cor)
+    private RectTransform CriarImagemDaBala(string nome, Transform pai, Color cor)
     {
         var objeto = new GameObject(nome, typeof(RectTransform), typeof(Image));
         objeto.transform.SetParent(pai, false);
+
         Image imagem = objeto.GetComponent<Image>();
+        imagem.sprite = spriteDaBala;
+        imagem.preserveAspect = true;
         imagem.color = cor;
         imagem.raycastTarget = false;
-        return (RectTransform)objeto.transform;
+
+        RectTransform rect = (RectTransform)objeto.transform;
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0f);
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = tamanhoDaBala;
+        return rect;
+    }
+
+    private void MontarTextoDeRecarga()
+    {
+        float larguraDasBalas = municao.Capacidade * (tamanhoDaBala.x + espacamento);
+
+        var objetoTexto = new GameObject("Recarregando", typeof(RectTransform), typeof(Text));
+        objetoTexto.transform.SetParent(canvas.transform, false);
+        RectTransform rectTexto = (RectTransform)objetoTexto.transform;
+        AncorarNoCanto(rectTexto, margem + new Vector2(larguraDasBalas + 6f, 0f), new Vector2(240f, tamanhoDaBala.y));
+
+        textoDeRecarga = objetoTexto.GetComponent<Text>();
+        textoDeRecarga.text = "RECARREGANDO";
+        textoDeRecarga.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        textoDeRecarga.fontSize = 20;
+        textoDeRecarga.fontStyle = FontStyle.Bold;
+        textoDeRecarga.alignment = TextAnchor.MiddleLeft;
+        textoDeRecarga.color = corDoTexto;
+        textoDeRecarga.raycastTarget = false;
+        textoDeRecarga.enabled = false;
+
+        Outline contorno = objetoTexto.AddComponent<Outline>();
+        contorno.effectColor = new Color(0f, 0f, 0f, 0.8f);
+        contorno.effectDistance = new Vector2(2f, -2f);
     }
 
     private static void AncorarNoCanto(RectTransform rect, Vector2 posicao, Vector2 tamanho)

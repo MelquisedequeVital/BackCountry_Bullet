@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="200" viewBox="0 0 64 200">
+  <!-- Cartucho de carabina (estilo .30-30), ponta para cima. Fonte do sprite Assets/UI/HUD/Resources/BalaDeCarabina.png -->
+  <defs>
+    <linearGradient id="latao" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#6e4512"/>
+      <stop offset="0.22" stop-color="#d9a441"/>
+      <stop offset="0.34" stop-color="#fff0b3"/>
+      <stop offset="0.48" stop-color="#e8b64e"/>
+      <stop offset="0.85" stop-color="#9a6a22"/>
+      <stop offset="1" stop-color="#5a370d"/>
+    </linearGradient>
+    <linearGradient id="cobre" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#5c2410"/>
+      <stop offset="0.24" stop-color="#c8622e"/>
+      <stop offset="0.36" stop-color="#ffc59a"/>
+      <stop offset="0.52" stop-color="#d9713a"/>
+      <stop offset="1" stop-color="#4a1c0c"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#150c05" stroke-width="3" stroke-linejoin="round">
+    <!-- projétil (ponta redonda) -->
+    <path d="M17 70 L17 44 C17 22 24 6 32 4 C40 6 47 22 47 44 L47 70 Z" fill="url(#cobre)"/>
+    <!-- estojo: gargalo, ombro, corpo -->
+    <path d="M16 62 L48 62 L48 80 L56 96 L56 180 L10 180 L8 180 L8 96 L16 80 Z" fill="url(#latao)"/>
+    <!-- canaleta do extrator -->
+    <rect x="12" y="180" width="40" height="6" fill="#7a4f16"/>
+    <!-- aro -->
+    <rect x="6" y="186" width="52" height="11" rx="2" fill="url(#latao)"/>
+  </g>
+  <!-- friso onde o projétil encaixa no gargalo -->
+  <line x1="18" y1="66" x2="46" y2="66" stroke="#5a370d" stroke-width="2" opacity="0.7"/>
+</svg>

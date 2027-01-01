@@ -2064,12 +2064,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 46d7dccf61245714fa60311c48385363, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IndicadorDeMunicao
-  margem: {x: 40, y: 74}
-  tamanhoDaBala: {x: 14, y: 26}
-  espacamento: 6
-  corCheia: {r: 1, g: 0.85, b: 0.35, a: 1}
-  corVazia: {r: 1, g: 1, b: 1, a: 0.15}
-  corDaRecarga: {r: 1, g: 0.85, b: 0.35, a: 0.9}
+  margem: {x: 40, y: 80}
+  tamanhoDaBala: {x: 18, y: 56}
+  espacamento: 8
+  spriteDaBala: {fileID: 0}
+  opacidadeDaGasta: 0.22
+  tempoParaApagar: 0.15
+  puloAoEncaixar: 0.18
+  corDoTexto: {r: 1, g: 0.85, b: 0.35, a: 1}
 --- !u!114 &7208104426487358689
 MonoBehaviour:
   m_ObjectHideFlags: 0

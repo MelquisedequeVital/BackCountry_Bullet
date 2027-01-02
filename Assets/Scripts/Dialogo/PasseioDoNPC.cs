@@ -23,6 +23,10 @@ public class PasseioDoNPC : MonoBehaviour
     [Min(1f)] public float velocidadeDeGiro = 240f;
     [Tooltip("Tempo (s) parado em cada ponto: sorteado entre x e y")]
     public Vector2 pausaNosPontos = new Vector2(1.5f, 4f);
+    [Tooltip("Distância (m) em que ele percebe um obstáculo na frente e desvia")]
+    [Min(0.2f)] public float distanciaDeDesvio = 1.2f;
+    [Tooltip("Largura do corpo (m), usada no colisor e para desviar")]
+    [Min(0.1f)] public float raioDoCorpo = 0.3f;
 
     [Header("Conversa")]
     [Tooltip("Para de andar quando o jogador chega a esta distância (m), para dar para conversar")]
@@ -45,12 +49,16 @@ public class PasseioDoNPC : MonoBehaviour
     private float esperaAte;
     private float pesoDoAndar;
     private float velocidadeAtual;
+    private float preso;
+    private float alturaDoCorpo = 1.8f;
+    private static readonly float[] angulosDeDesvio = { 0f, 35f, -35f, 70f, -70f, 100f, -100f };
 
     void Start()
     {
         animator = GetComponent<Animator>();
         animator.applyRootMotion = false;
         calculo = new NavMeshPath();
+        CriarColisor();
         MontarRota();
         MontarAnimacao();
 
@@ -100,13 +108,67 @@ public class PasseioDoNPC : MonoBehaviour
             return;
         }
 
-        Quaternion giro = Quaternion.LookRotation(direcao);
+        if (!DirecaoLivre(direcao.normalized, out Vector3 livre))
+        {
+            preso += Time.deltaTime;
+            if (preso > 1.5f)
+            {
+                preso = 0f;
+                ChegouNoPonto();
+            }
+            return;
+        }
+        preso = 0f;
+
+        Quaternion giro = Quaternion.LookRotation(livre);
         transform.rotation = Quaternion.RotateTowards(transform.rotation, giro, velocidadeDeGiro * Time.deltaTime);
 
         float passo = Mathf.Min(velocidadeAtual * Time.deltaTime, direcao.magnitude);
-        Vector3 novaPosicao = transform.position + direcao.normalized * passo;
+        Vector3 novaPosicao = transform.position + livre * passo;
         novaPosicao.y = Mathf.Lerp(transform.position.y, AlturaDoChao(novaPosicao, alvo.y), 10f * Time.deltaTime);
         transform.position = novaPosicao;
+    }
+
+    private bool DirecaoLivre(Vector3 direcao, out Vector3 livre)
+    {
+        foreach (float angulo in angulosDeDesvio)
+        {
+            livre = Quaternion.Euler(0f, angulo, 0f) * direcao;
+            if (!TemObstaculo(livre)) return true;
+        }
+        livre = Vector3.zero;
+        return false;
+    }
+
+    private bool TemObstaculo(Vector3 direcao)
+    {
+        Vector3 origem = transform.position + Vector3.up * (alturaDoCorpo * 0.5f);
+        foreach (RaycastHit acerto in Physics.SphereCastAll(origem, raioDoCorpo, direcao, distanciaDeDesvio, ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (acerto.collider.transform.IsChildOf(transform)) continue;
+            if (acerto.normal.y > 0.6f || acerto.distance <= 0f) continue;
+            if (jogador != null && acerto.collider.transform.IsChildOf(jogador.root)) continue;
+            return true;
+        }
+        return false;
+    }
+
+    private void CriarColisor()
+    {
+        float maisAlto = 0f;
+        foreach (Renderer corpo in GetComponentsInChildren<Renderer>())
+            maisAlto = Mathf.Max(maisAlto, corpo.bounds.max.y - transform.position.y);
+        if (maisAlto > 0f) alturaDoCorpo = Mathf.Clamp(maisAlto, 1.2f, 2.2f);
+
+        if (GetComponent<Collider>() != null) return;
+        var capsula = gameObject.AddComponent<CapsuleCollider>();
+        capsula.radius = raioDoCorpo;
+        capsula.height = alturaDoCorpo;
+        capsula.center = new Vector3(0f, alturaDoCorpo * 0.5f, 0f);
+
+        var corpoRigido = gameObject.AddComponent<Rigidbody>();
+        corpoRigido.isKinematic = true;
+        corpoRigido.useGravity = false;
     }
 
     private void ChegouNoPonto()

@@ -60,7 +60,17 @@ public class NPC : MonoBehaviour
     public Dialogo chamadoDeLonge;
     [Min(0f)] public float distanciaDoChamado = 10f;
 
+    [Header("Mini mapa")]
+    [Tooltip("Só aparece no mini mapa depois que esta conversa tocar (ex.: o alerta do robô laranja, ao passar pelo portão). Vazio = aparece sempre.")]
+    public Dialogo aparecerNoMapaDepoisDe;
+
     private static readonly List<NPC> todos = new List<NPC>();
+
+    public static IReadOnlyList<NPC> Todos => todos;
+
+    public bool TemConversaPendente => etapaAtual < conversas.Count && EstaLiberada(conversas[etapaAtual]);
+
+    public bool AparecerNoMapa => aparecerNoMapaDepoisDe == null || CaixaDeDialogo.JaTocou(aparecerNoMapaDepoisDe);
 
     private int etapaAtual;
     private bool chamadoFeito;
@@ -139,6 +149,33 @@ public class NPC : MonoBehaviour
                 centro += inimigo.transform.position;
                 quantos++;
             }
+        }
+        if (quantos == 0) return false;
+        centro /= quantos;
+        return true;
+    }
+
+    public bool InimigosPendentes(out Vector3 centro, out int derrotados, out int total)
+    {
+        centro = Vector3.zero;
+        derrotados = 0;
+        total = 0;
+        if (etapaAtual == 0 || etapaAtual >= conversas.Count) return false;
+
+        Etapa etapa = conversas[etapaAtual];
+        if (!ConversaExigidaJaAconteceu(etapa)) return false;
+
+        int quantos = 0;
+        total = etapa.liberarQuandoMorrerem.Count;
+        foreach (Vida inimigo in etapa.liberarQuandoMorrerem)
+        {
+            if (inimigo == null || !inimigo.EstaVivo)
+            {
+                derrotados++;
+                continue;
+            }
+            centro += inimigo.transform.position;
+            quantos++;
         }
         if (quantos == 0) return false;
         centro /= quantos;

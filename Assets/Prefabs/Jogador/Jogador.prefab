@@ -1598,6 +1598,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4416926081852918481, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4471906238815520947}
+    - targetCorrespondingSourceObject: {fileID: 4416926081852918481, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6329999288533534298}
   m_SourcePrefab: {fileID: 100100000, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
 --- !u!1 &2369790847113880593 stripped
 GameObject:
@@ -2589,3 +2592,26 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2070925441746177912, guid: a1a802ecaf6775746bb2a929fb554ad8, type: 3}
   m_PrefabInstance: {fileID: 8181318422050043471}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &6329999288533534298
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2369790847113880593}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3cc4e25662c41c588663f89aec2dc14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiniMapa
+  tamanho: 210
+  margem: {x: 34, y: 34}
+  alcance: 30
+  girarComACamera: 1
+  cortarAcimaDoJogador: 4
+  resolucao: 256
+  intervaloDoObjetivo: 0.25
+  corDaBorda: {r: 0.98, g: 0.8, b: 0.4, a: 0.9}
+  corDoFundo: {r: 0.06, g: 0.04, b: 0.08, a: 1}
+  corDoJogador: {r: 0.55, g: 0.85, b: 1, a: 1}
+  corDoObjetivo: {r: 1, g: 0.82, b: 0.3, a: 1}

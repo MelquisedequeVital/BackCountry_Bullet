@@ -25,6 +25,8 @@ public class DisparoRaycast : MonoBehaviour, IReacaoAoTiro
     /// <summary>Disparado quando a bala acerta algum objeto.</summary>
     public event Action<RaycastHit> AoAcertar;
 
+    public bool AcertandoACabeca { get; private set; }
+
     private Camera cameraPrincipal;
 
     void Awake()
@@ -107,8 +109,11 @@ public class DisparoRaycast : MonoBehaviour, IReacaoAoTiro
     {
         IDanificavel alvo = acerto.collider.GetComponentInParent<IDanificavel>();
 
-        if (alvo != null && alvo.EstaVivo)
-            alvo.ReceberDano(cabeca != null ? dano * cabeca.MultiplicadorAtual : dano, acerto.point, raio.direction);
+        if (alvo == null || !alvo.EstaVivo) return;
+
+        AcertandoACabeca = cabeca != null;
+        alvo.ReceberDano(cabeca != null ? dano * cabeca.MultiplicadorAtual : dano, acerto.point, raio.direction);
+        AcertandoACabeca = false;
     }
 
     private void RegistrarErro(Ray raio)

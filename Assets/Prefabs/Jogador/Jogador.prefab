@@ -2644,6 +2644,12 @@ MonoBehaviour:
   tamanhoNoGolpeFinal: 42
   corDoDano: {r: 1, g: 1, b: 1, a: 1}
   corDoGolpeFinal: {r: 1, g: 0.55, b: 0.15, a: 1}
+  corNaCabeca: {r: 1, g: 0.85, b: 0.2, a: 1}
+  tamanhoNaCabeca: 38
+  corNoPontoFraco: {r: 1, g: 0.3, b: 0.85, a: 1}
+  tamanhoNoPontoFraco: 40
+  corNaArmadura: {r: 0.62, g: 0.66, b: 0.72, a: 1}
+  tamanhoNaArmadura: 24
   subida: 1.2
   duracao: 0.8
   espalhamento: 0.35

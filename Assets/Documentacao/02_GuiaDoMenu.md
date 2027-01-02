@@ -83,6 +83,7 @@ Textos tirados do roteiro (`Assets/Roteiro/Tutorial/`). Podem mudar o visual à 
 | Mouse | olhar em volta |
 | Q | sacar / guardar a arma |
 | Botão esquerdo | atirar (5 tiros, recarrega sozinha) |
+| R | recarregar antes de acabar a carga |
 | Botão direito (segurar) | mirar (mais lento, sem correr) |
 | Ctrl esquerdo | esquivar (armado: passo para o lado; desarmado: mergulho invencível) |
 | E | falar com NPCs / passar as falas |

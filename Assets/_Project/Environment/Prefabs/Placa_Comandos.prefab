@@ -364,7 +364,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "<align=center><size=135%><color=#FACC66>COMANDOS</color></size></align>\n<color=#FACC66>W A S D</color><pos=38%>andar\n<color=#FACC66>SHIFT</color><pos=38%>correr\n<color=#FACC66>MOUSE</color><pos=38%>olhar em volta\n<color=#FACC66>Q</color><pos=38%>sacar / guardar a arma\n<color=#FACC66>BOT\xC3O ESQUERDO</color><pos=38%>atirar\n<color=#FACC66>BOT\xC3O DIREITO</color><pos=38%>mirar (segurar)\n<color=#FACC66>CTRL ESQUERDO</color><pos=38%>esquivar\n<color=#FACC66>E</color><pos=38%>falar com NPCs / passar as falas\n<color=#FACC66>ESC</color><pos=38%>pausar\n<align=center><size=80%>Esqueceu? Aperte <color=#FACC66>ESC</color> e abra <color=#FACC66>Configura\xE7\xF5es > Controles</color></size></align>"
+  m_text: "<align=center><size=135%><color=#FACC66>COMANDOS</color></size></align>\n<color=#FACC66>W A S D</color><pos=38%>andar\n<color=#FACC66>SHIFT</color><pos=38%>correr\n<color=#FACC66>MOUSE</color><pos=38%>olhar em volta\n<color=#FACC66>Q</color><pos=38%>sacar / guardar a arma\n<color=#FACC66>BOT\xC3O ESQUERDO</color><pos=38%>atirar\n<color=#FACC66>R</color><pos=38%>recarregar\n<color=#FACC66>BOT\xC3O DIREITO</color><pos=38%>mirar (segurar)\n<color=#FACC66>CTRL ESQUERDO</color><pos=38%>esquivar\n<color=#FACC66>E</color><pos=38%>falar com NPCs / passar as falas\n<color=#FACC66>ESC</color><pos=38%>pausar\n<align=center><size=80%>Esqueceu? Aperte <color=#FACC66>ESC</color> e abra <color=#FACC66>Configura\xE7\xF5es > Controles</color></size></align>"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 0161d805a3764c089bef00bfe00793f5, type: 2}
   m_sharedMaterial: {fileID: 2147374, guid: 0161d805a3764c089bef00bfe00793f5, type: 2}

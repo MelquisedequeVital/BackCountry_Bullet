@@ -117,10 +117,12 @@ public class CaixaDeDialogo : MonoBehaviour
         EncontrarJogador();
         cameraDeConversa = new CameraDeConversa(recuoDaCamera, ladoDaCamera, alturaDaCamera, alturaDoOlhar, duracaoDaTransicao);
         MontarTela();
+        Controles.AoMudar += AtualizarTeclasNosTextos;
     }
 
     void OnDestroy()
     {
+        Controles.AoMudar -= AtualizarTeclasNosTextos;
         if (instancia == this) instancia = null;
     }
 
@@ -213,7 +215,7 @@ public class CaixaDeDialogo : MonoBehaviour
         Dialogo.Fala fala = falas[indice];
         textoDoNome.text = NomeDe(fala, npcAtual).ToUpperInvariant();
         textoDoNome.color = fala.quem == Dialogo.Quem.Jogador ? corDoNomeDoJogador : corDoNomeDoNpc;
-        textoCompleto = fala.texto ?? "";
+        textoCompleto = Controles.Preencher(fala.texto) ?? "";
         letrasMostradas = 0f;
         linhaCompleta = textoCompleto.Length == 0;
         textoDaFala.text = "";
@@ -277,8 +279,8 @@ public class CaixaDeDialogo : MonoBehaviour
     {
         Keyboard teclado = Keyboard.current;
         Mouse mouse = Mouse.current;
-        return (teclado != null && (teclado.eKey.wasPressedThisFrame || teclado.spaceKey.wasPressedThisFrame ||
-                                    teclado.enterKey.wasPressedThisFrame))
+        return (teclado != null && (teclado.spaceKey.wasPressedThisFrame || teclado.enterKey.wasPressedThisFrame))
+            || Controles.Apertou(Comando.Interagir)
             || (mouse != null && mouse.leftButton.wasPressedThisFrame);
     }
 
@@ -304,15 +306,15 @@ public class CaixaDeDialogo : MonoBehaviour
         textoDoAviso.enabled = (npcDoAviso != null || porta != null) && !textoDaLegenda.enabled;
         if (porta != null)
         {
-            textoDoAviso.text = $"[E] {porta.texto}";
-            if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame && !FluxoDoJogo.JogoParado)
+            textoDoAviso.text = Controles.Preencher($"[{{INTERAGIR}}] {porta.texto}");
+            if (Controles.Apertou(Comando.Interagir) && !FluxoDoJogo.JogoParado)
                 porta.Entrar(Jogador);
             return;
         }
         if (npcDoAviso == null) return;
 
-        textoDoAviso.text = $"[E] Falar com {npcDoAviso.nome}";
-        if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame && !FluxoDoJogo.JogoParado)
+        textoDoAviso.text = Controles.Preencher($"[{{INTERAGIR}}] Falar com {npcDoAviso.nome}");
+        if (Controles.Apertou(Comando.Interagir) && !FluxoDoJogo.JogoParado)
             npcDoAviso.Conversar();
     }
 
@@ -332,7 +334,7 @@ public class CaixaDeDialogo : MonoBehaviour
                 AdicionarDica(fala.texto);
                 fimDaDica = Time.time + tempoDaDicaDepoisDaConversa;
             }
-            else legendas.Enqueue((NomeDe(fala, quemFala), fala.quem == Dialogo.Quem.Jogador, fala.texto));
+            else legendas.Enqueue((NomeDe(fala, quemFala), fala.quem == Dialogo.Quem.Jogador, Controles.Preencher(fala.texto)));
         }
         fimDaLegenda = 0f; // mostra a primeira já
     }
@@ -365,8 +367,15 @@ public class CaixaDeDialogo : MonoBehaviour
         if (dicas.Count >= 3) dicas.RemoveAt(0);
         dicas.Add(texto);
 
-        textoDaDica.text = "<b>DICA</b>\n" + string.Join("\n", dicas);
+        AtualizarTeclasNosTextos();
         painelDaDica.SetActive(true);
+    }
+
+    // As dicas guardam os marcadores ({atirar}...): se o jogador trocar uma tecla na pausa, o texto acompanha
+    private void AtualizarTeclasNosTextos()
+    {
+        textoDaDica.text = Controles.Preencher("<b>DICA</b>\n" + string.Join("\n", dicas));
+        textoDoIndicador.text = Controles.Preencher("[{INTERAGIR}]");
     }
 
     public void EsconderDica()
@@ -382,7 +391,7 @@ public class CaixaDeDialogo : MonoBehaviour
     public void MostrarAlerta(string texto, float segundos)
     {
         if (string.IsNullOrWhiteSpace(texto)) return;
-        textoDoAlerta.text = texto;
+        textoDoAlerta.text = Controles.Preencher(texto);
         fimDoAlerta = Time.time + segundos;
         painelDoAlerta.SetActive(true);
     }
@@ -427,8 +436,8 @@ public class CaixaDeDialogo : MonoBehaviour
         Ancorar(textoDaFala.rectTransform, new Vector2(0f, 1f), new Vector2(30f, -60f), new Vector2(1140f, 135f));
 
         textoDoIndicador = CriarTexto("Indicador", fundo, 24, FontStyle.Bold, TextAnchor.LowerRight, new Color(1f, 1f, 1f, 0.8f));
-        Ancorar(textoDoIndicador.rectTransform, new Vector2(1f, 0f), new Vector2(-24f, 12f), new Vector2(120f, 32f));
-        textoDoIndicador.text = "[E]";
+        Ancorar(textoDoIndicador.rectTransform, new Vector2(1f, 0f), new Vector2(-24f, 12f), new Vector2(400f, 32f));
+        textoDoIndicador.text = Controles.Preencher("[{INTERAGIR}]");
         caixa.SetActive(false);
 
         // Dica (caixa amarela embaixo, cresce para cima conforme o texto)

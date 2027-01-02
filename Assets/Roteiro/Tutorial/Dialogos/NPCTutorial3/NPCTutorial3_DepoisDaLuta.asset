@@ -15,18 +15,18 @@ MonoBehaviour:
   falas:
   - tipo: 0
     quem: 0
-    personagem: ""
-    texto: "Agora sim! Ainda tem cangaceiro nesse sertão."
+    personagem: 
+    texto: "Agora sim! Ainda tem cangaceiro nesse sert\xE3o."
   - tipo: 0
     quem: 1
-    personagem: ""
-    texto: "Agora é o Coronel."
+    personagem: 
+    texto: "Agora \xE9 o Coronel."
   - tipo: 0
     quem: 0
-    personagem: ""
-    texto: "Cuidado, menino. A porta da torre fica bem na frente dela, no fim do pátio. Lá dentro o Coronel não suja as mãos, não: ele manda num robozão alto que só caixa d'água, de espada e tudo. Usa tudo que tu aprendeu hoje."
+    personagem: 
+    texto: "Cuidado, menino. A porta da torre fica bem na frente dela, no fim do p\xE1tio. L\xE1 dentro o Coronel n\xE3o suja as m\xE3os, n\xE3o: ele manda num roboz\xE3o alto que s\xF3 caixa d'\xE1gua, de espada e tudo. Usa tudo que tu aprendeu hoje."
   - tipo: 1
     quem: 0
-    personagem: ""
-    texto: "Vá até a porta da torre e aperte <b>E</b> para entrar."
+    personagem: 
+    texto: "V\xE1 at\xE9 a porta da torre e aperte <b>{interagir}</b> para entrar."
   sortearUmaFala: 0

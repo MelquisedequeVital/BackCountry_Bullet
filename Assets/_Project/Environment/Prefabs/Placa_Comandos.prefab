@@ -269,6 +269,7 @@ GameObject:
   - component: {fileID: 718405362904170032}
   - component: {fileID: 718405362904170033}
   - component: {fileID: 718405362904170034}
+  - component: {fileID: 3168055131191043285}
   m_Layer: 0
   m_Name: Texto
   m_TagString: Untagged
@@ -364,7 +365,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "<align=center><size=135%><color=#FACC66>COMANDOS</color></size></align>\n<color=#FACC66>W A S D</color><pos=38%>andar\n<color=#FACC66>SHIFT</color><pos=38%>correr\n<color=#FACC66>MOUSE</color><pos=38%>olhar em volta\n<color=#FACC66>Q</color><pos=38%>sacar / guardar a arma\n<color=#FACC66>BOT\xC3O ESQUERDO</color><pos=38%>atirar\n<color=#FACC66>R</color><pos=38%>recarregar\n<color=#FACC66>BOT\xC3O DIREITO</color><pos=38%>mirar (segurar)\n<color=#FACC66>CTRL ESQUERDO</color><pos=38%>esquivar\n<color=#FACC66>E</color><pos=38%>falar com NPCs / passar as falas\n<color=#FACC66>ESC</color><pos=38%>pausar\n<align=center><size=80%>Esqueceu? Aperte <color=#FACC66>ESC</color> e abra <color=#FACC66>Configura\xE7\xF5es > Controles</color></size></align>"
+  m_text: "<align=center><size=135%><color=#FACC66>COMANDOS</color></size></align>\n<color=#FACC66>W A S D</color><pos=38%>andar\n<color=#FACC66>SHIFT</color><pos=38%>correr\n<color=#FACC66>MOUSE</color><pos=38%>olhar em volta\n<color=#FACC66>Q</color><pos=38%>sacar / guardar a arma\n<color=#FACC66>BOT\xC3O ESQUERDO</color><pos=38%>atirar (mirando)\n<color=#FACC66>R</color><pos=38%>recarregar\n<color=#FACC66>BOT\xC3O DIREITO</color><pos=38%>mirar (segurar)\n<color=#FACC66>CTRL ESQUERDO</color><pos=38%>esquivar\n<color=#FACC66>E</color><pos=38%>falar com NPCs / passar as falas\n<color=#FACC66>ESC</color><pos=38%>pausar\n<align=center><size=80%>Esqueceu? Aperte <color=#FACC66>ESC</color> e abra <color=#FACC66>Configura\xE7\xF5es > Controles</color></size></align>"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 0161d805a3764c089bef00bfe00793f5, type: 2}
   m_sharedMaterial: {fileID: 2147374, guid: 0161d805a3764c089bef00bfe00793f5, type: 2}
@@ -439,3 +440,16 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 718405362904170033}
   m_maskType: 0
+--- !u!114 &3168055131191043285
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 718405362904170031}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d27b03694500804d8356d15e9c55ff4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TextoDosControles
+  modelo: "<align=center><size=135%><color=#FACC66>COMANDOS</color></size></align>\n<color=#FACC66>{ANDAR}</color><pos=38%>andar\n<color=#FACC66>{CORRER}</color><pos=38%>correr\n<color=#FACC66>MOUSE</color><pos=38%>olhar em volta\n<color=#FACC66>{SACAR}</color><pos=38%>sacar / guardar a arma\n<color=#FACC66>{ATIRAR}</color><pos=38%>atirar (mirando)\n<color=#FACC66>{RECARREGAR}</color><pos=38%>recarregar\n<color=#FACC66>{MIRAR}</color><pos=38%>mirar (segurar)\n<color=#FACC66>{ESQUIVAR}</color><pos=38%>esquivar\n<color=#FACC66>{INTERAGIR}</color><pos=38%>falar com NPCs / passar as falas\n<color=#FACC66>ESC</color><pos=38%>pausar\n<align=center><size=80%>Esqueceu? Aperte <color=#FACC66>ESC</color> e abra <color=#FACC66>Configura\xE7\xF5es > Controles</color></size></align>"

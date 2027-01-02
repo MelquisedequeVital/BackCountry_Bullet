@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Faz a arma acompanhar a mira para cima e para baixo. Enquanto o personagem está armado,
+/// Faz a arma acompanhar a mira para cima e para baixo. Enquanto o personagem está mirando,
 /// inclina o tronco no mesmo ângulo vertical da câmera.
 /// Para não "quebrar" o boneco, a inclinação é dividida entre os ossos da coluna
 /// (Spine, Chest e UpperChest), tem limites e é suavizada.
@@ -33,7 +33,7 @@ public class ApontarArmaParaMira : MonoBehaviour
     [Min(0.1f)]
     public float velocidadeSeguir = 20f;
 
-    [Tooltip("Rapidez com que o efeito liga ao sacar e desliga ao guardar a arma")]
+    [Tooltip("Rapidez com que o efeito liga ao mirar e desliga ao soltar a mira")]
     [Min(0.1f)]
     public float velocidadeTransicao = 8f;
 
@@ -115,11 +115,11 @@ public class ApontarArmaParaMira : MonoBehaviour
 
     // ---------- Cálculo ----------
 
-    // Liga o efeito aos poucos ao sacar a arma e desliga aos poucos ao guardar.
+    // Liga o efeito aos poucos ao mirar e desliga aos poucos ao soltar: sem mirar a câmera é livre e o tronco não a segue.
     // Continua ativo na esquiva armada curta (a arma segue a mira), mas desliga no mergulho.
     private void AtualizarPeso(float deltaTime)
     {
-        float pesoAlvo = EstaArmado() && !EstaMergulhando() ? 1f : 0f;
+        float pesoAlvo = MiraSegurada() && !EstaMergulhando() ? 1f : 0f;
         pesoAtual = Mathf.MoveTowards(pesoAtual, pesoAlvo, velocidadeTransicao * deltaTime);
     }
 
@@ -140,9 +140,9 @@ public class ApontarArmaParaMira : MonoBehaviour
         return Mathf.Clamp(angulo, -limiteParaBaixo, limiteParaCima);
     }
 
-    private bool EstaArmado()
+    private bool MiraSegurada()
     {
-        return estadoArma != null && estadoArma.EstaArmado;
+        return estadoArma != null && estadoArma.MiraSegurada;
     }
 
     private bool EstaMergulhando()

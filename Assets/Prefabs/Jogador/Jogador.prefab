@@ -1509,6 +1509,10 @@ PrefabInstance:
       propertyPath: FootstepAudioClips.Array.size
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4416926081852918493, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
+      propertyPath: m_Actions
+      value: 
+      objectReference: {fileID: -944628639613478452, guid: 849a4a61715c8eb4687861ef8a50ebaa, type: 3}
     - target: {fileID: 6392546784736076633, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
       propertyPath: m_LocalPosition.y
       value: 0
@@ -1630,11 +1634,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EquiparArma
   objetoArma: {fileID: 7175378739522694997}
   nomeCamadaArmas: Armas
-  teclaEquipar: 31
   velocidadeTransicao: 8
   comecarArmado: 0
   poseDeMiraNaEsquiva: 0.85
-  velocidadeArmado: 0.61
+  velocidadeSemMirar: 1
+  velocidadeMirando: 0.61
+  transicaoDaMira: 8
   ajusteHorizontal: 40
   ajusteVertical: 15
   ajusteHorizontalNaEsquiva: 0.3
@@ -1991,6 +1996,9 @@ MonoBehaviour:
   corDoFundo: {r: 0, g: 0, b: 0, a: 0.6}
   vidaBaixa: 0.3
   corDaVidaBaixa: {r: 0.9, g: 0.2, b: 0.2, a: 1}
+  corDaBorda: {r: 1, g: 1, b: 1, a: 0.2}
+  divisoesNoHud: 4
+  divisoesNoChefe: 10
   tamanhoNaTela: {x: 320, y: 24}
   margem: {x: 40, y: 40}
   nomeNaBarra: Super Mecha
@@ -2002,6 +2010,8 @@ MonoBehaviour:
   esconderComVidaCheia: 0
   atrasoDoRastro: 0.4
   velocidadeDoRastro: 0.6
+  tempoDaPiscada: 0.15
+  pulsacaoDaVidaBaixa: 2
 --- !u!114 &5786267819444957580
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2237,6 +2247,106 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 173924e2dc6f48039013fa566231b5b0, type: 3}
   volume: 0.22
   variacaoDeTom: 0.06
+--- !u!114 &6329999288533534298
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2369790847113880593}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3cc4e25662c41c588663f89aec2dc14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiniMapa
+  tamanho: 210
+  margem: {x: 34, y: 34}
+  alcance: 30
+  girarComACamera: 1
+  cortarAcimaDoJogador: 4
+  resolucao: 256
+  intervaloDoObjetivo: 0.25
+  mostrarTextoDoObjetivo: 1
+  nomeDoChefe: Super Mecha
+  textoDoLugar: "V\xE1 at\xE9 o lugar marcado"
+  textoDaPorta: Entre pela porta
+  corDaBorda: {r: 0.98, g: 0.8, b: 0.4, a: 0.9}
+  corDoFundo: {r: 0.06, g: 0.04, b: 0.08, a: 1}
+  corDoJogador: {r: 0.55, g: 0.85, b: 1, a: 1}
+  corDoObjetivo: {r: 1, g: 0.82, b: 0.3, a: 1}
+  corDosPersonagens: {r: 0.98, g: 0.93, b: 0.84, a: 1}
+  corDoChefe: {r: 1, g: 0.2, b: 0.6, a: 1}
+  corDosInimigos: {r: 1, g: 0.25, b: 0.2, a: 1}
+  corDoTextoDoObjetivo: {r: 0.98, g: 0.93, b: 0.84, a: 1}
+--- !u!114 &6461901076987701702
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2369790847113880593}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61b1b898af0a4352ba494f625aa682d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NumerosDeDano
+  tamanhoDaFonte: 30
+  tamanhoNoGolpeFinal: 42
+  corDoDano: {r: 1, g: 1, b: 1, a: 1}
+  corDoGolpeFinal: {r: 1, g: 0.55, b: 0.15, a: 1}
+  corNaCabeca: {r: 1, g: 0.85, b: 0.2, a: 1}
+  tamanhoNaCabeca: 38
+  corNoPontoFraco: {r: 1, g: 0.3, b: 0.85, a: 1}
+  tamanhoNoPontoFraco: 40
+  corNaArmadura: {r: 0.62, g: 0.66, b: 0.72, a: 1}
+  tamanhoNaArmadura: 24
+  subida: 1.2
+  duracao: 0.8
+  espalhamento: 0.35
+--- !u!114 &5947624829691402695
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2369790847113880593}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c10b5be3c8442a4a405c62b5c7f5d45, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IndicadorDeDirecaoDoDano
+  raio: 260
+  abertura: 50
+  cor: {r: 1, g: 0.15, b: 0.1, a: 0.9}
+  duracao: 1.2
+  maximoNaTela: 4
+--- !u!114 &6133344545206230183
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2369790847113880593}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58f6227fa85d4b10832388db620b7692, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiraNaTela
+  comprimentoDaLinha: 11
+  espessura: 3
+  tamanhoDoPonto: 3
+  aberturaParado: 8
+  aberturaAndando: 15
+  aberturaMirando: 4
+  aberturaPorTiro: 12
+  velocidadeDeVolta: 12
+  corNormal: {r: 1, g: 1, b: 1, a: 0.9}
+  corNoInimigo: {r: 1, g: 0.25, b: 0.2, a: 1}
+  opacidadeRecarregando: 0.35
+  alcance: 100
+  camadas:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!4 &3146011269610454699 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3893294197879345259, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
@@ -2605,95 +2715,3 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2070925441746177912, guid: a1a802ecaf6775746bb2a929fb554ad8, type: 3}
   m_PrefabInstance: {fileID: 8181318422050043471}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &6329999288533534298
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2369790847113880593}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a3cc4e25662c41c588663f89aec2dc14, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MiniMapa
-  tamanho: 210
-  margem: {x: 34, y: 34}
-  alcance: 30
-  girarComACamera: 1
-  cortarAcimaDoJogador: 4
-  resolucao: 256
-  intervaloDoObjetivo: 0.25
-  corDaBorda: {r: 0.98, g: 0.8, b: 0.4, a: 0.9}
-  corDoFundo: {r: 0.06, g: 0.04, b: 0.08, a: 1}
-  corDoJogador: {r: 0.55, g: 0.85, b: 1, a: 1}
-  corDoObjetivo: {r: 1, g: 0.82, b: 0.3, a: 1}
---- !u!114 &6461901076987701702
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2369790847113880593}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 61b1b898af0a4352ba494f625aa682d6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NumerosDeDano
-  tamanhoDaFonte: 30
-  tamanhoNoGolpeFinal: 42
-  corDoDano: {r: 1, g: 1, b: 1, a: 1}
-  corDoGolpeFinal: {r: 1, g: 0.55, b: 0.15, a: 1}
-  corNaCabeca: {r: 1, g: 0.85, b: 0.2, a: 1}
-  tamanhoNaCabeca: 38
-  corNoPontoFraco: {r: 1, g: 0.3, b: 0.85, a: 1}
-  tamanhoNoPontoFraco: 40
-  corNaArmadura: {r: 0.62, g: 0.66, b: 0.72, a: 1}
-  tamanhoNaArmadura: 24
-  subida: 1.2
-  duracao: 0.8
-  espalhamento: 0.35
---- !u!114 &5947624829691402695
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2369790847113880593}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c10b5be3c8442a4a405c62b5c7f5d45, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::IndicadorDeDirecaoDoDano
-  raio: 260
-  abertura: 50
-  cor: {r: 1, g: 0.15, b: 0.1, a: 0.9}
-  duracao: 1.2
-  maximoNaTela: 4
---- !u!114 &6133344545206230183
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2369790847113880593}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 58f6227fa85d4b10832388db620b7692, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MiraNaTela
-  comprimentoDaLinha: 11
-  espessura: 3
-  tamanhoDoPonto: 3
-  aberturaParado: 8
-  aberturaAndando: 15
-  aberturaMirando: 4
-  aberturaPorTiro: 12
-  velocidadeDeVolta: 12
-  corNormal: {r: 1, g: 1, b: 1, a: 0.9}
-  corNoInimigo: {r: 1, g: 0.25, b: 0.2, a: 1}
-  opacidadeRecarregando: 0.35
-  alcance: 100
-  camadas:
-    serializedVersion: 2
-    m_Bits: 4294967295

@@ -11,7 +11,7 @@ public class GirarComMouse : MonoBehaviour
     [Tooltip("Velocidade com que o personagem gira para acompanhar o mouse")]
     public float velocidadeGiro = 15f;
 
-    [Tooltip("Graus que o corpo (e a arma) fica virado em relação à câmera enquanto está armado, para a arma aparecer melhor. " +
+    [Tooltip("Graus que o corpo (e a arma) fica virado em relação à câmera enquanto mira, para a arma aparecer melhor. " +
              "Positivo = direita, negativo = esquerda, 0 = reto. Valores altos fazem o cano apontar para fora da mira.")]
     [Range(-45f, 45f)]
     public float giroDoCorpo = 10f;
@@ -20,7 +20,7 @@ public class GirarComMouse : MonoBehaviour
     private ThirdPersonController controller;
     private EquiparArma scriptEquipar;
     private IEstadoEsquiva estadoEsquiva;
-    private bool estaArmado;
+    private bool mirando;
 
     void Start()
     {
@@ -30,10 +30,19 @@ public class GirarComMouse : MonoBehaviour
 
     void Update()
     {
-        VerificarEstadoArmado();
+        VerificarMira();
     }
 
-    // Roda após o movimento para alinhar o corpo com a câmera enquanto estiver armado
+    // Morto, o jogador perde este componente: a câmera e o giro do corpo não podem ficar presos na mira
+    void OnDisable()
+    {
+        if (!mirando || !gameObject.scene.isLoaded) return;
+        mirando = false;
+        AtualizarCameraCombate(false);
+        if (controller != null) controller.girarComMovimento = true;
+    }
+
+    // Roda após o movimento para alinhar o corpo com a câmera enquanto estiver mirando
     void LateUpdate()
     {
         GirarPersonagemComCamera();
@@ -52,21 +61,24 @@ public class GirarComMouse : MonoBehaviour
         estadoEsquiva = GetComponent<IEstadoEsquiva>();
     }
 
-    // 2. Ativa a câmera aproximada e trava o giro automático assim que equipar a arma (Q)
-    private void VerificarEstadoArmado()
+    // 2. Ativa a câmera aproximada e trava o giro automático só enquanto segura a mira.
+    //    Com a arma na mão sem mirar, a câmera é livre, igual a desarmado.
+    private void VerificarMira()
     {
-        bool armadoAgora = (scriptEquipar != null && scriptEquipar.estaArmado);
+        if (FluxoDoJogo.JogoParado) return; // na pausa a câmera fica onde está
 
-        if (armadoAgora != estaArmado)
+        bool mirandoAgora = scriptEquipar != null && scriptEquipar.MiraSegurada;
+
+        if (mirandoAgora != mirando)
         {
-            estaArmado = armadoAgora;
-            AtualizarCameraCombate(estaArmado);
+            mirando = mirandoAgora;
+            AtualizarCameraCombate(mirando);
         }
 
         if (controller != null)
         {
-            // Armado = corpo acompanha o mouse. Desarmado = corpo anda livre.
-            controller.girarComMovimento = !estaArmado;
+            // Mirando = corpo acompanha o mouse. Sem mirar = corpo anda livre.
+            controller.girarComMovimento = !mirando;
         }
     }
 
@@ -79,11 +91,11 @@ public class GirarComMouse : MonoBehaviour
         }
     }
 
-    // 4. Mantém o personagem apontado para a câmera sempre que estiver com a arma equipada.
+    // 4. Mantém o personagem apontado para a câmera enquanto estiver mirando.
     //    Pausa durante o mergulho, que precisa olhar para a direção do pulo.
     private void GirarPersonagemComCamera()
     {
-        if (!estaArmado || cameraPrincipal == null || EstaMergulhando() || CaixaDeDialogo.EstaAberta) return; // na conversa, quem vira o jogador é o diálogo
+        if (!mirando || cameraPrincipal == null || EstaMergulhando() || CaixaDeDialogo.EstaAberta) return; // na conversa, quem vira o jogador é o diálogo
 
         Vector3 frenteCamera = cameraPrincipal.forward;
         frenteCamera.y = 0f;

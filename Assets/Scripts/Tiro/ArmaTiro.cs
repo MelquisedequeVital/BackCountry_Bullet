@@ -1,8 +1,7 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 /// <summary>
-/// Decide QUANDO a arma dispara: lê o botão do mouse, confere se o personagem está armado
+/// Decide QUANDO a arma dispara: lê o botão de atirar, confere se o personagem está mirando
 /// e respeita a cadência. Ele não sabe o que acontece no tiro: só avisa os componentes
 /// IReacaoAoTiro do mesmo objeto (AnimacaoTiro, RecuoArma, RecuoCamera, DisparoRaycast, ClaraoDoCano, SomDoTiro...).
 /// </summary>
@@ -21,6 +20,7 @@ public class ArmaTiro : MonoBehaviour
     private IReacaoAoTiro[] reacoes;
     private IPermissaoDeTiro[] permissoes; // ex.: CargaDaArma (bloqueia enquanto recarrega)
     private float proximoTiroPermitido;
+    private bool gatilhoPuxado; // apertou o botão de atirar enquanto mirava
 
     void Awake()
     {
@@ -59,16 +59,16 @@ public class ArmaTiro : MonoBehaviour
 
     private bool JogadorQuerAtirar()
     {
-        if (Mouse.current == null) return false;
+        // Apertar sem mirar não vale nem fica guardado: mesmo na arma automática, é preciso apertar de novo já mirando
+        if (!EstaMirando() || !Controles.Segurando(Comando.Atirar)) gatilhoPuxado = false;
+        else if (Controles.Apertou(Comando.Atirar)) gatilhoPuxado = true;
 
-        return tiroAutomatico
-            ? Mouse.current.leftButton.isPressed
-            : Mouse.current.leftButton.wasPressedThisFrame;
+        return gatilhoPuxado && (tiroAutomatico || Controles.Apertou(Comando.Atirar));
     }
 
     private bool PodeAtirar()
     {
-        return EstaArmado() && !EstaEsquivando() && !CaixaDeDialogo.EstaAberta && !FluxoDoJogo.JogoParado && CadenciaLiberada() && TodosPermitem();
+        return EstaMirando() && !EstaEsquivando() && !CaixaDeDialogo.EstaAberta && !FluxoDoJogo.JogoParado && CadenciaLiberada() && TodosPermitem();
     }
 
     // Pergunta a cada "permissão" (ex.: a carga da arma) se pode atirar agora
@@ -87,9 +87,9 @@ public class ArmaTiro : MonoBehaviour
         return estadoEsquiva != null && estadoEsquiva.EstaEsquivando;
     }
 
-    private bool EstaArmado()
+    private bool EstaMirando()
     {
-        return estadoArma != null && estadoArma.EstaArmado;
+        return estadoArma != null && estadoArma.EstaMirando;
     }
 
     private bool CadenciaLiberada()

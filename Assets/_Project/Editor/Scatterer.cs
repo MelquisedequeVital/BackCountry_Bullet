@@ -133,6 +133,7 @@ namespace BackcountryBullet.EditorTools
                 : Mathf.CeilToInt(rule.densityPerHectare * hectares / avgGroup);
             if (alongRoad) trials *= 3; // a faixa é estreita: mais tentativas, o espaçamento limita o total
             int placed = 0;
+            using var pedras = rule.placeOnColliders ? new AssentarNoChao.Pedras() : null;
 
             for (int t = 0; t < trials; t++)
             {
@@ -191,6 +192,8 @@ namespace BackcountryBullet.EditorTools
                     if (asTree)
                     {
                         float y = ctx.Height(p) - ctx.origin.y - (fp.height * scale * rule.sinkFraction + fp.bottom * scale);
+                        y -= AssentarNoChao.DescidaDoPrefab(prefab, Matrix4x4.TRS(new Vector3(p.x, y + ctx.origin.y, p.z), Quaternion.Euler(0f, yaw, 0f),
+                            Vector3.Scale(prefab.transform.localScale, Vector3.one * scale)), ctx.terrain);
                         newTrees.Add(new TreeInstance
                         {
                             position = new Vector3((p.x - ctx.origin.x) / ctx.size.x, y / ctx.size.y, (p.z - ctx.origin.z) / ctx.size.z),
@@ -202,7 +205,7 @@ namespace BackcountryBullet.EditorTools
                             lightmapColor = Color.white,
                         });
                     }
-                    else Spawn(prefab, parent, ctx, rule, p, scale, yaw, tiltX, tiltZ, fp, surfaceY);
+                    else Spawn(prefab, parent, ctx, rule, p, scale, yaw, tiltX, tiltZ, fp, surfaceY, pedras);
                     hash.Add(p, radius, 1);
                     placed++;
                 }
@@ -223,7 +226,7 @@ namespace BackcountryBullet.EditorTools
         // ------------------------------------------------------------------ colocação
 
         static void Spawn(GameObject prefab, Transform parent, Context ctx, ScatterRule rule, Vector3 p, float scale,
-            float yaw, float tiltX, float tiltZ, (float radius, float height, float bottom) fp, float? surfaceY)
+            float yaw, float tiltX, float tiltZ, (float radius, float height, float bottom) fp, float? surfaceY, AssentarNoChao.Pedras pedras)
         {
             var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
             Vector3 normal = surfaceY.HasValue ? Vector3.up : ctx.Normal(p);
@@ -234,6 +237,8 @@ namespace BackcountryBullet.EditorTools
             Vector3 pos = new Vector3(p.x, y, p.z) - up * (fp.height * scale * rule.sinkFraction + fp.bottom * scale);
             inst.transform.SetPositionAndRotation(pos, rot);
             inst.transform.localScale = Vector3.Scale(prefab.transform.localScale, Vector3.one * scale);
+            if (surfaceY.HasValue) AssentarNoChao.NaPedra(inst.transform, pedras, ctx.terrain); // o colisor da pedra é uma caixa mais alta que ela
+            else AssentarNoChao.NoTerreno(inst.transform, ctx.terrain);
         }
 
         static GameObject Pick(ScatterRule rule, System.Random rng, float totalWeight)

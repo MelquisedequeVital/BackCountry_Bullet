@@ -96,10 +96,6 @@ public class MorteDoJogador : MonoBehaviour
         }
         desligados.Clear();
 
-        // A mira volta a aparecer se ele ainda estiver com a arma na mão
-        if (TryGetComponent(out ControladorMira controladorMira) && controladorMira.imagemMira != null)
-            controladorMira.imagemMira.SetActive(estadoArma != null && estadoArma.EstaArmado);
-
         if (controleMovimento != null) controleMovimento.MovimentoBloqueado = false;
         animator.speed = 1f;
         int locomocao = Animator.StringToHash(estadoDeLocomocao);

@@ -1,6 +1,28 @@
 # Relatório de alterações: cenário e jogabilidade
 
-Data: 01/01/2027. Branch: `feat/caatinga-jogabilidade`. Unity 6000.6.0f1, URP.
+Branch: `feat/caatinga-jogabilidade`. Unity 6000.6.0f1, URP. Duas rodadas, ambas com data de 01/01/2027.
+
+## Estado atual do jogo
+
+| Assunto | Em vigor |
+|---|---|
+| Vegetação | 20 casas mantidas, cerca de 4.170 plantas secas e 150 mil tufos de capim, sem verde vivo |
+| Objetos no chão | 0 objeto voando, conferido pelo menu Backcountry Bullet > Objetos no chão |
+| NPCs da história | Véio Bento e Dona Socorro, na estrada, têm poste com facho suave; Seu Zé e Coronel, dentro de construções, não |
+| Câmera | livre com ou sem arma na mão; vai para o ombro só enquanto se segura a mira |
+| Música | menu `MenuPrincipal_v2`, vila `Oresultado`, bar `aguardente`, chefe `ResistentePersistente` |
+| Velocidade | 2,00 m/s andando e 5,33 correndo, com ou sem arma na mão; 1,22 mirando, sem correr |
+| Tiro | só com a mira segurada; cabeça causa 1,25x |
+| Teclas | 12 comandos trocáveis em Configurações > Controles, no menu e na pausa; Esc é fixo |
+| Sensibilidade | normal e ao mirar, 0,10x a 3,00x |
+| Tempo de quadro | 8,61 ms na vila, 8,54 no meio, 9,75 na vista aberta (noite, 1920x1080, Editor) |
+
+O detalhe da rodada mais recente está em [Rodada 2](#rodada-2-01012027), no fim do arquivo.
+
+---
+
+# Rodada 1 (01/01/2027)
+
 A correção do NavMesh está no commit `62a1416`; as etapas 1 a 4 e este relatório, no commit seguinte.
 
 ## 1. Resumo
@@ -22,14 +44,14 @@ A correção do NavMesh está no commit `62a1416`; as etapas 1 a 4 e este relat�
 
 ### Etapa 1: casas e vegetação
 - **O quê:** remoção de 62 casas e 10 enfeites, só da cena. Prefabs, modelos e materiais continuam no projeto.
-- **Como:** um gerador de editor distribui umbuzeiro, catingueira, jurema, mandacaru, facheiro, xique-xique, macambira, coroa-de-frade, arbusto seco, galho caído e capim. Ele respeita a estrada, as casas, as rotas dos inimigos, os gatilhos e a inclinação.
+- **Como:** um gerador de editor distribui umbuzeiro, catingueira (com folhas, tiradas depois) *(alterado na Rodada 2)*, jurema, mandacaru, facheiro, xique-xique, macambira, coroa-de-frade, arbusto seco, galho caído e capim. Ele respeita a estrada, as casas, as rotas dos inimigos, os gatilhos e a inclinação.
 - **Por quê assim:** todas as plantas usam um só material e têm LOD, sem nenhum script rodando por planta. Só as plantas de tronco (umbuzeiro, catingueira, mandacaru, facheiro) têm colisor.
 - O NavMesh foi refeito para liberar o lugar das casas e desviar dos troncos.
-- O verde dos 8 cactos antigos da estrada foi ajustado para combinar com os novos.
+- O verde dos 8 cactos antigos da estrada foi ajustado para combinar com os novos. *(alterado na Rodada 2)*
 
 ### Etapa 2: velocidade e mira
 - **O quê:** a lentidão que valia com a arma na mão agora vale só ao mirar. Mirando não se corre.
-- **Como:** mirar é segurar o botão direito com a arma na mão. Esquivar, cair, conversar ou pausar cancela a mira. A volta à velocidade normal leva cerca de 0,27 s.
+- **Como:** mirar é segurar o botão direito com a arma na mão (a tecla agora pode ser trocada, e só se atira mirando) *(alterado na Rodada 2)*. Esquivar, cair, conversar ou pausar cancela a mira. A volta à velocidade normal leva cerca de 0,27 s.
 - **Por quê a esquiva mudou de tecla:** ela usava o botão direito. Menus, placa do bar, diálogos e roteiro já citam o Ctrl.
 - A animação acompanha a velocidade real: o valor enviado ao Animator é igual à velocidade medida.
 
@@ -53,7 +75,7 @@ A correção do NavMesh está no commit `62a1416`; as etapas 1 a 4 e este relat�
 | `Assets/_Project/Editor/CaatingaSecaConfig.cs` | parâmetros da vegetação |
 | `Assets/_Project/Editor/CaatingaSecaMalhas.cs` | cria as plantas low poly |
 | `Assets/_Project/Editor/CaatingaSecaGerador.cs` | distribui, limpa e gera de novo |
-| `Assets/_Project/Environment/CaatingaSeca/` | configuração, material, paleta, malhas e 16 prefabs |
+| `Assets/_Project/Environment/CaatingaSeca/` | configuração, material, paleta, malhas e 16 prefabs (18 agora) *(alterado na Rodada 2)* |
 | `Assets/Scripts/Jogador/SensibilidadeDaCamera.cs` | guarda as duas sensibilidades |
 | `Assets/Scripts/Tiro/PontoDaCabeca.cs` | marca a cabeça e guarda o multiplicador |
 | `docs/relatorio-alteracoes.md` | este relatório |
@@ -67,7 +89,7 @@ A correção do NavMesh está no commit `62a1416`; as etapas 1 a 4 e este relat�
 | `Assets/_Project/Environment/Materials/M_DarkGreen2_Cacto.mat`, `M_DarkGreen2_Mandacaru.mat` | verde menos azulado |
 | `Assets/_Project/Environment/Prefabs/Placa_Comandos.prefab` | mirar e a nova tecla da esquiva |
 | `Assets/Scripts/Jogador/EquiparArma.cs` | mira, velocidades e sensibilidade em uso |
-| `Assets/Scripts/Esquiva/Esquiva.cs` | tecla da esquiva ajustável |
+| `Assets/Scripts/Esquiva/Esquiva.cs` | tecla da esquiva ajustável *(alterado na Rodada 2)* |
 | `Assets/Scripts/Tiro/DisparoRaycast.cs` | dano na cabeça |
 | `Assets/Scripts/Fluxo/MenuConfiguracoes.cs` | controles de sensibilidade |
 | `Assets/Terceiros/Starter Assets/.../ThirdPersonController.cs`, `InterfacesDoControlador.cs` | aplicam a sensibilidade ao mouse (já eram versões modificadas pelo projeto) |
@@ -103,6 +125,8 @@ A correção do NavMesh está no commit `62a1416`; as etapas 1 a 4 e este relat�
 | Chefe, atordoado | 37,5 | 37,5 | 37,5 | não acumula |
 
 ## 5. Desempenho
+
+Os valores atuais estão na Rodada 2. *(alterado na Rodada 2)*
 
 Medido no Play do Editor, 1920x1080, iluminação Noite, RTX 3050 Laptop. Tempos em ms, média das medianas de 2 rodadas de 461 quadros.
 
@@ -149,7 +173,7 @@ A entrada de teclado e mouse foi simulada por código, não por uma pessoa.
 | O quê | Onde no Inspector |
 |---|---|
 | Velocidade armado e mirando, rapidez da troca | `Jogador.prefab` > Equipar Arma > Movimento Armado: `Velocidade Sem Mirar`, `Velocidade Mirando`, `Transicao Da Mira` |
-| Tecla da esquiva | `Jogador.prefab` > Esquiva > `Tecla Esquiva` |
+| Tecla da esquiva *(alterado na Rodada 2)* | não é mais no Inspector: Configurações > Controles, ou `ControlesDoJogo.inputactions` para o padrão |
 | Dano do tiro | `Jogador.prefab` > Disparo Raycast > `Dano` |
 | Multiplicador da cabeça | prefab do inimigo > objeto `ColisorDaCabeca` > Ponto Da Cabeca > `Multiplicador` |
 | Faixa e padrão da sensibilidade | constantes no topo de `SensibilidadeDaCamera.cs` (e mínimo/máximo nos sliders) |
@@ -280,3 +304,227 @@ Não edite à mão o grupo `Cenario/Vegetacao_CaatingaSeca`: ele é recriado a c
 | Carro_Velho_05 | (475,6; 19,8; 469,8) | enfeite das casas removidas |
 | Carro_Velho_07 | (447,1; 19,6; 428,6) | enfeite das casas removidas |
 | Carro_Velho_10 | (520,8; 18,5; 355,9) | enfeite das casas removidas |
+
+---
+
+# Rodada 2 (01/01/2027)
+
+Parte do commit `bd5b0a3`; esta rodada inteira está no commit seguinte.
+
+## R2.1 Resumo
+
+- A vegetação ficou cinza-amarronzada, com cactos verde-oliva seco e sem folhas nas catingueiras.
+- 417 objetos estavam acima do chão. Agora são 0, também depois de gerar a vegetação de novo.
+- Os 4 NPCs da história têm um facho de luz só deles, visível de longe de dia e de noite. *(alterado nos ajustes, R2.10)*
+- O bar toca `aguardente` e o menu tem música nova.
+- Com a arma na mão, a mira só aparece e o tiro só sai enquanto se segura o botão de mirar.
+- As teclas podem ser trocadas no menu e na pausa, e os textos do jogo mostram a tecla atual.
+- O tempo de quadro não subiu nos 3 pontos medidos.
+
+**Precisa da sua decisão:** o solo é laranja forte e destoa da referência, que tem areia clara. Como pedido, ele não foi alterado.
+
+## R2.2 O que mudou em cada etapa
+
+### Etapa 1: cores da vegetação
+- **O quê:** plantas geradas e os cactos da estrada usam a paleta pedida. A catingueira perdeu as folhas. Há uma terceira forma de jurema e uma de arbusto.
+- **Como:** a paleta compartilhada tem 12 linhas de cor com 3 tons cada. Cada forma de planta usa um tom, então a mata varia sem material novo.
+- **Por quê assim:** continua um material só para toda a vegetação gerada, com o mesmo LOD de antes.
+- A iluminação não foi mexida. As pedras também não: elas não destoam das plantas.
+
+### Etapa 2: objetos voando
+- **O quê:** pedras, cactos, árvores do terreno e plantas geradas foram assentados. Causa e números estão em R2.4.
+- **Como:** o novo `AssentarNoChao.cs` mede a base da malha, e não o pivô, contra a altura do terreno, e enterra 2 cm. Casas e outras plantas não entram na conta.
+- Galhos, macambiras e cactos baixos acompanham a inclinação do chão. Pedras largas em ladeira são inclinadas; três lajedos foram engrossados para baixo, com o topo no lugar.
+- Os dois scripts de distribuição usam a mesma regra, então gerar de novo não traz o problema de volta.
+
+### Etapa 3: postes sobre os NPCs
+- **O quê:** três postes da estrada foram levados aos NPCs e um foi duplicado para o Coronel. Posições em R2.6.
+- **Como:** cada poste ganhou `Facho_Do_NPC.prefab`: uma luz de cone, a lâmpada acesa e o facho visível. A luz vale 400 de dia e 90 de noite, para aparecer no sol. *(alterado nos ajustes, R2.10)*
+- **Por quê assim:** o facho perde força perto da câmera, para não embaçar o rosto na conversa. As luzes novas não fazem sombra.
+- O Seu Zé fica sob teto: o poste está atrás do bar e o facho atravessa o telhado, como você aprovou. *(alterado nos ajustes, R2.10)*
+- O NavMesh da vila e o da arena foram refeitos. Não há luz baked no projeto.
+
+### Etapa 4: músicas
+- **O quê:** só 2 dos 19 arquivos da pasta eram novos. Eles foram copiados; os originais não mudaram.
+- **Como:** o sistema de áudio é o mesmo, com repetição e troca gradual de 2,5 s entre os lugares. Import em Streaming e Vorbis.
+
+### Etapa 5: arma e mira
+- **O quê:** sem mirar não há mira na tela nem tiro, e a velocidade é a normal. Mirando, a mira aparece, o tiro é liberado e a velocidade cai para 1,22 m/s.
+- **Como:** "está mirando" é calculado na hora, e não guardado. Por isso não fica preso ao guardar a arma, pausar, conversar, esquivar ou morrer.
+- Clicar sem mirar não gasta bala, não toca som e não fica guardado para depois.
+- A dica do Seu Zé e a placa do bar agora explicam que é preciso mirar para atirar.
+
+### Etapa 6: troca de teclas
+- **O quê:** a aba Controles lista as ações com a tecla atual. Clicar mostra "Pressione uma tecla..." e aceita teclado e botões do mouse. Esc cancela.
+- **Como:** usa a troca de teclas do próprio Input System. As escolhas ficam em PlayerPrefs (`config_controles`).
+- Se a tecla já tem dono, o jogo diz qual é e oferece trocar as duas ou cancelar. Nenhuma ação fica sem tecla.
+- Há dois botões de restaurar: um para as teclas e um para a sensibilidade.
+- As setas continuam andando. Se uma seta for usada em outra ação, ela deixa de andar.
+- Espaço, Enter e clique esquerdo também passam as falas, além da tecla escolhida.
+
+## R2.3 Arquivos
+
+### Criados
+| Arquivo | Motivo |
+|---|---|
+| `Assets/_Project/Editor/AssentarNoChao.cs` | verifica e assenta objetos (menu Backcountry Bullet > Objetos no chão) |
+| `Assets/_Project/Environment/CaatingaSeca/` `ArbustoSeco_03` e `Jurema_03` | malhas e prefabs das formas novas |
+| `Assets/_Project/Environment/Prefabs/Cenario/Facho_Do_NPC.prefab` | luz, lâmpada e facho |
+| `Assets/_Project/Environment/Meshes/Facho_De_Luz.asset` | malha do facho |
+| `Assets/_Project/Environment/Materials/` `FachoDeLuz.shader`, `M_Facho_De_Luz.mat`, `M_Lampada_De_Destaque.mat` | aparência do facho |
+| `Assets/Scripts/Cenario/LuzDeDestaque.cs` | intensidade de dia e de noite |
+| `Assets/Scripts/Controles/Controles.cs` | teclas atuais, troca, gravação e nomes |
+| `Assets/Scripts/Controles/ListaDeControles.cs` | lista e janela de troca na aba Controles |
+| `Assets/Scripts/Controles/TextoDosControles.cs` | mantém a placa do bar atualizada |
+| `Assets/Scripts/Controles/Resources/ControlesDoJogo.inputactions` | teclas padrão (cópia ampliada da do Starter Assets) |
+| `Assets/SFX/Audios Caio/Bar/aguardente.mp3`, `Menu/MenuPrincipal_v2.mp3` | músicas novas |
+
+### Alterados
+| Arquivo | Motivo |
+|---|---|
+| `Assets/_Project/Scenes/Caatinga.unity` | vegetação, objetos assentados e postes |
+| `Assets/Scenes/MenuPrincipal.unity`, `Assets/UI/Telas/Resources/TelasDoJogo.prefab` | aba Controles; música do menu |
+| `Assets/_Project/Scenes/Caatinga/NavMesh-NavMesh.asset` | NavMesh refeito |
+| `Assets/_Project/Environment/Terrain/Caatinga_TerrainData.asset` | 20 árvores do terreno e capim |
+| `CaatingaSecaConfig.cs`, `CaatingaSecaGerador.cs`, `CaatingaSecaMalhas.cs`, `Scatterer.cs` | cores e apoio no chão |
+| `Assets/_Project/Environment/CaatingaSeca/` | configuração, paleta, malhas e prefabs refeitos |
+| 5 materiais de cacto em `Assets/_Project/Environment/Materials/` | paleta nova |
+| `Bar_ZeFerrugem.prefab` | música do bar |
+| `Placa_Comandos.prefab` | teclas atuais |
+| `Jogador.prefab` | aponta para `ControlesDoJogo.inputactions` |
+| `EquiparArma.cs`, `ArmaTiro.cs`, `IEstadoArma.cs`, `MiraNaTela.cs`, `IndicadorDeMunicao.cs`, `CargaDaArma.cs`, `ControladorMira.cs`, `MorteDoJogador.cs` | tiro só mirando e teclas trocáveis |
+| `Esquiva.cs`, `CaixaDeDialogo.cs`, `FluxoDoJogo.cs` | teclas trocáveis |
+| 5 diálogos do tutorial e 2 guias de texto | tecla atual nas dicas; regra do tiro |
+
+`Assets/Terceiros/` e `ProjectSettings/` não mudaram. Casas, estrada, NPCs, spawns e gatilhos estão onde estavam.
+
+## R2.4 Objetos voando
+
+A verificação acusou **417 objetos** com mais de 3 cm de vão antes da correção. Agora acusa **0**.
+
+**Causas:**
+1. Os scripts colocavam o pivô no chão, mas em várias pedras e cactos a base da malha não fica no pivô.
+2. Em ladeira, só o centro era medido. O lado de baixo ficava no ar.
+3. As coroas-de-frade sobre lajedos se apoiavam em um colisor de caixa mais alto que a pedra visível.
+
+| Grupo que não vem do gerador | Corrigidos | Maior ajuste |
+|---|---|---|
+| Coroas-de-frade sobre lajedos | 52 | 1,99 m |
+| Blocos de pedra | 34 | 0,32 m |
+| Pedras grandes | 21 | 1,73 m |
+| Árvores do terreno | 20 | 0,37 m |
+| Cactos da estrada | 8 | 0,96 m |
+| Lajedos | 3 | 1,77 m |
+| Pedra da estrada | 1 | 3,69 m |
+| **Total** | **139** | |
+
+Os demais eram plantas do gerador, que foram recriadas já no chão. **Exceções intencionais:** nenhuma. Casas, carros, balanços e outros enfeites não fazem parte da verificação.
+
+## R2.5 Músicas
+
+| Arquivo original | No projeto | Onde toca | Substituiu |
+|---|---|---|---|
+| `Bar/aguardente.mp3` | `Assets/SFX/Audios Caio/Bar/aguardente.mp3` | bar, volume 0,15 | `mágica-calcinhapreta.mp3` |
+| `Menu/menu.mp3` | `Assets/SFX/Audios Caio/Menu/MenuPrincipal_v2.mp3` | menu principal, volume 0,6 | `Menu.mp3` |
+
+- O nome do menu mudou porque `menu.mp3` e `Menu.mp3` são o mesmo arquivo para o Windows.
+- **Não copiados:** os outros 17 arquivos são idênticos aos que já estão no projeto. `Oresultado` segue na vila e `ResistentePersistente` no chefe.
+- **Não usados, por decisão sua:** `AmbienciaAberta` e `AmbienciaNoite`.
+- **Sem uso no jogo, mas ainda no projeto:** `mágica-calcinhapreta.mp3`, `ÁguadaVerdade.mp3` e `Menu.mp3`.
+
+## R2.6 NPCs e postes
+
+| NPC | Poste | Antes | Depois |
+|---|---|---|---|
+| Seu Zé *(alterado nos ajustes, R2.10)* | `Poste_01` | (432,4; 20,3; 380,4) | (449,3; 20,6; 363,5), atrás do bar |
+| Véio Bento | `Poste_05` | (518,5; 19,8; 422,3) | (519,3; 19,8; 415,1) |
+| Dona Socorro | `Poste_09` | (568,8; 19,9; 526,9) | (565,0; 18,9; 520,3) |
+| Coronel Silício *(alterado nos ajustes, R2.10)* | `Poste_Coronel` (novo) | não existia | (594,7; 20,0; -249,5), ao lado do camarote |
+
+O `Poste_Coronel` tem 1,2x do tamanho normal, para a lâmpada ficar acima do camarote sem furar o teto. Nenhum NPC saiu do lugar.
+
+## R2.7 Valores antes e depois
+
+| Velocidade (m/s) | Antes | Depois |
+|---|---|---|
+| Desarmado, andando / correndo | 2,00 / 5,33 | 2,00 / 5,34 |
+| Arma na mão, andando / correndo | 2,00 / 5,33 | 2,00 / 5,33 |
+| Mirando | 1,22 | 1,22, sem correr |
+| Dispara sem mirar | sim | não |
+
+| Tempo de quadro (ms) | Antes | Depois | Limite (+5%) | Diferença |
+|---|---|---|---|---|
+| Vila | 8,84 | 8,61 | 9,28 | -2,6% |
+| Meio da estrada | 8,76 | 8,54 | 9,20 | -2,5% |
+| Vista aberta | 9,82 | 9,75 | 10,31 | -0,7% |
+
+Play do Editor, 1920x1080, Noite, média das medianas de 2 rodadas, nas câmeras da Rodada 1. Diferenças desse tamanho podem ser variação da medição: o correto é ler "não piorou".
+
+## R2.8 Ações e teclas padrão
+
+| Ação | Tecla | Ação | Tecla |
+|---|---|---|---|
+| Andar para frente | W | Sacar / guardar a arma | Q |
+| Andar para trás | S | Mirar (segurar) | botão direito |
+| Andar para a esquerda | A | Atirar (mirando) | botão esquerdo |
+| Andar para a direita | D | Recarregar | R |
+| Correr | Shift | Falar / passar as falas | E |
+| Pular | Espaço | Olhar em volta | mouse, fixo |
+| Esquivar | Ctrl esquerdo | Pausar | Esc, fixo |
+
+## R2.9 Testes, pendências e sugestões
+
+### Testado em Play, com resultado correto
+- **Console:** nenhum erro ou aviso novo.
+- **Vegetação:** comparada com a referência por imagens de manhã, tarde e noite.
+- **Objetos voando:** 0 antes e 0 depois de gerar de novo.
+- **NPCs:** os 4 iluminados. Conversas completas com Seu Zé, Véio Bento e Dona Socorro; a do Coronel abre. Os 7 personagens que andam estão no NavMesh.
+- **Música:** a certa no menu, na vila, no bar e no galpão, todas em repetição. A troca entre bar e vila é gradual.
+- **Arma:** desarmado, arma na mão e mirando. Também mirando ao guardar, recarregar, esquivar, pausar, morrer e reviver.
+- **Teclas:** trocar, cancelar, conflito com e sem troca, botões do mouse, setas, restaurar padrão e escolha mantida após reiniciar o Play.
+- **Builds:** Windows e Linux refeitas sem erros, no lugar das antigas (`Builds/Windows-V2`, `Builds/Linux` e `Builds/BackCountryBullet-Linux.tar.gz`). As duas abriram sem erro no log; a de Linux, no WSL.
+
+Teclado e mouse foram simulados por código, não por uma pessoa.
+
+### Não testado
+- Partida inteira jogada à mão, do bar até vencer o chefe.
+- Jogar a fase dentro das builds novas: só a abertura foi testada.
+- Ouvir as músicas: volume e repetição foram lidos do jogo, mas o ponto de emenda da repetição pede um ouvido humano.
+- Gamepad. A troca de teclas vale só para teclado e mouse.
+- Nomes das teclas em teclados de outros idiomas.
+- Desempenho de manhã e de tarde.
+
+### Pendências e sugestões
+- **Solo:** clarear a camada laranja do terreno aproximaria o cenário da referência. As encostas ao fundo também são mais verde-acinzentadas que a mata seca.
+- **Entrada da vila:** ficou mais escura à noite sem o `Poste_01`. Duplicar um poste ali resolve. Resolvido: o poste voltou *(alterado nos ajustes, R2.10)*.
+- **Camarote do Coronel:** ainda é um bloco provisório (`Camarote_Coronel_PLACEHOLDER`).
+- **Cabeça do Seu Zé:** ele olha para baixo na animação, e a luz de cima deixa isso mais visível.
+- **Textos novos com teclas:** escreva `{atirar}`, `{mirar}` ou `{sacar}` no diálogo em vez do nome da tecla. A lista está em `Controles.Preencher`.
+
+## R2.10 Ajustes depois da entrega (02/01/2027)
+
+### Câmera com a arma na mão
+- **O quê:** a câmera fica livre, igual a desarmado, e o personagem vira para onde anda. A câmera de ombro entra só enquanto se segura a mira e sai ao soltar (0,25 s).
+- **Como:** `GirarComMouse.cs` e `ApontarArmaParaMira.cs` seguem a mira, e não mais a arma na mão. `EquiparArma.cs` e `IEstadoArma.cs` ganharam `MiraSegurada`.
+- Quem esquiva segurando a mira continua na câmera de ombro. Guardar a arma ou morrer volta para a câmera livre.
+
+### Postes
+- **Só na estrada:** ficaram os do Véio Bento e da Dona Socorro. O `Poste_Coronel` foi removido e o `Poste_01` voltou ao lugar original, (432,4; 20,3; 380,4), sem facho.
+- **Brilho menor:**
+
+| Ajuste | Antes | Depois |
+|---|---|---|
+| Luz de dia | 400 | 180 |
+| Luz de noite | 90 | 32 |
+| Opacidade do facho | 0,50 | 0,20 |
+| Brilho da lâmpada | 4,0 | 1,5 |
+
+- A borda do círculo de luz no chão ficou gradual. Para mudar: `Facho_Do_NPC.prefab` > Luz De Destaque, e os materiais `M_Facho_De_Luz` e `M_Lampada_De_Destaque`.
+- O NavMesh da vila foi refeito. O da arena voltou a ser igual ao do git.
+
+### Testes
+- Câmera em Play: parado, andando, correndo, mirando, esquivando, na pausa, ao guardar a arma, ao morrer e ao reviver.
+- Um tiro 0,15 s depois de começar a mirar, com o personagem de costas, sai normalmente.
+- O teste completo da arma foi repetido, e as velocidades continuam as da tabela em R2.7.
+- **Não medido de novo:** tempo de quadro. Há duas luzes a menos que na medição.
+- **Builds:** Windows e Linux refeitas em 02/01/2027 com estes ajustes, no lugar das anteriores. As duas abriram sem erro no log; a de Linux, no WSL. A fase não foi jogada dentro delas.

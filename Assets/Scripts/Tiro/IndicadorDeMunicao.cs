@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
@@ -138,9 +137,9 @@ public class IndicadorDeMunicao : MonoBehaviour
 
     private bool TentouAtirar()
     {
-        if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame) return false;
-        bool armado = estadoArma == null || estadoArma.EstaArmado;
-        return armado && !CaixaDeDialogo.EstaAberta && !FluxoDoJogo.JogoParado;
+        if (!Controles.Apertou(Comando.Atirar)) return false;
+        bool mirando = estadoArma == null || estadoArma.EstaMirando;
+        return mirando && !CaixaDeDialogo.EstaAberta && !FluxoDoJogo.JogoParado;
     }
 
     private void TocarSemBala()

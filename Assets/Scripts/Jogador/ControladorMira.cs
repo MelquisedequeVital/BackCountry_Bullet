@@ -20,14 +20,14 @@ public class ControladorMira : MonoBehaviour
         VerificarEstadoArma();
     }
 
-    // Mostra ou esconde a mira central conforme a arma é equipada ou guardada
+    // Mostra a mira central só enquanto o jogador está mirando
     private void VerificarEstadoArma()
     {
-        bool armadoAgora = (scriptEquipar != null && scriptEquipar.estaArmado);
+        bool mirandoAgora = scriptEquipar != null && scriptEquipar.EstaMirando;
 
-        if (armadoAgora != miraVisivel)
+        if (mirandoAgora != miraVisivel)
         {
-            miraVisivel = armadoAgora;
+            miraVisivel = mirandoAgora;
             AtualizarVisibilidade(miraVisivel);
         }
     }

@@ -28,6 +28,7 @@ MonoBehaviour:
     raioDaColonia: 0
     pertoDePedra: 0
     inclinacao: 2
+    acompanhaOChao: 0
     nasAreasLiberadas: 0.5
   - nome: Catingueira
     prefabs:
@@ -41,6 +42,7 @@ MonoBehaviour:
     raioDaColonia: 0
     pertoDePedra: 0
     inclinacao: 5
+    acompanhaOChao: 0
     nasAreasLiberadas: 0.34
   - nome: Mandacaru
     prefabs:
@@ -54,6 +56,7 @@ MonoBehaviour:
     raioDaColonia: 0
     pertoDePedra: 0
     inclinacao: 2
+    acompanhaOChao: 0
     nasAreasLiberadas: 0.5
   - nome: Facheiro
     prefabs:
@@ -66,11 +69,13 @@ MonoBehaviour:
     raioDaColonia: 2.5
     pertoDePedra: 0
     inclinacao: 2
+    acompanhaOChao: 0
     nasAreasLiberadas: 0.4
   - nome: Jurema
     prefabs:
     - {fileID: 2395160752649732854, guid: 30ab9652e92277a44b61c0c5eddd9610, type: 3}
     - {fileID: 1148054923731665218, guid: 1c1c4a23c5641224b9bd93ef087d0554, type: 3}
+    - {fileID: 8226230889823309902, guid: cf421d22943f94c43b5702342f92b770, type: 3}
     porHectare: 700
     espaco: 1.35
     escala: {x: 0.75, y: 1.35}
@@ -79,6 +84,7 @@ MonoBehaviour:
     raioDaColonia: 0
     pertoDePedra: 0
     inclinacao: 6
+    acompanhaOChao: 0
     nasAreasLiberadas: 0.34
   - nome: XiqueXique
     prefabs:
@@ -92,11 +98,13 @@ MonoBehaviour:
     raioDaColonia: 2.2
     pertoDePedra: 0
     inclinacao: 5
+    acompanhaOChao: 0.9
     nasAreasLiberadas: 0.5
   - nome: ArbustoSeco
     prefabs:
     - {fileID: 7501198749303554829, guid: 566469a19f00d6f429510b6c1705ef98, type: 3}
     - {fileID: 874024842169916928, guid: be97c9124263e2545943eea0dd5680ec, type: 3}
+    - {fileID: 9133753159621581822, guid: 4511269e3df6667419c9a00c2662bd84, type: 3}
     porHectare: 900
     espaco: 1
     escala: {x: 0.7, y: 1.4}
@@ -105,6 +113,7 @@ MonoBehaviour:
     raioDaColonia: 0
     pertoDePedra: 0
     inclinacao: 8
+    acompanhaOChao: 0
     nasAreasLiberadas: 0.4
   - nome: Macambira
     prefabs:
@@ -117,6 +126,7 @@ MonoBehaviour:
     raioDaColonia: 0.9
     pertoDePedra: 1
     inclinacao: 8
+    acompanhaOChao: 1
     nasAreasLiberadas: 1
   - nome: CoroaDeFrade
     prefabs:
@@ -129,6 +139,7 @@ MonoBehaviour:
     raioDaColonia: 0.6
     pertoDePedra: 1
     inclinacao: 6
+    acompanhaOChao: 0.8
     nasAreasLiberadas: 1
   - nome: GalhoCaido
     prefabs:
@@ -141,6 +152,7 @@ MonoBehaviour:
     raioDaColonia: 0
     pertoDePedra: 0
     inclinacao: 3
+    acompanhaOChao: 1
     nasAreasLiberadas: 0.4
   estradaLivre: 5
   estradaLivreParaTroncos: 7

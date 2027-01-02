@@ -424,7 +424,7 @@ Os demais eram plantas do gerador, que foram recriadas já no chão. **Exceçõe
 
 | Arquivo original | No projeto | Onde toca | Substituiu |
 |---|---|---|---|
-| `Bar/aguardente.mp3` | `Assets/SFX/Audios Caio/Bar/aguardente.mp3` | bar, volume 0,15 | `mágica-calcinhapreta.mp3` |
+| `Bar/aguardente.mp3` | `Assets/SFX/Audios Caio/Bar/aguardente.mp3` | bar, volume 0,18 (era 0,15; +20% em 02/01/2027) | `mágica-calcinhapreta.mp3` |
 | `Menu/menu.mp3` | `Assets/SFX/Audios Caio/Menu/MenuPrincipal_v2.mp3` | menu principal, volume 0,6 | `Menu.mp3` |
 
 - O nome do menu mudou porque `menu.mp3` e `Menu.mp3` são o mesmo arquivo para o Windows.

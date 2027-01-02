@@ -23,6 +23,7 @@ public class PortaDeEntrada : MonoBehaviour
     [Min(0f)] public float duracaoDoFade = 0.35f;
 
     private static readonly List<PortaDeEntrada> todas = new List<PortaDeEntrada>();
+    public static IReadOnlyList<PortaDeEntrada> Todas => todas;
     private static Image telaPreta;
     private bool entrando;
 

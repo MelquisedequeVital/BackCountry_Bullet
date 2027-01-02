@@ -27,6 +27,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 222e404172c7d2f4a9873bf835c3fd51, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3340394982568871812}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 222e404172c7d2f4a9873bf835c3fd51, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8382904796852899701}
   m_SourcePrefab: {fileID: 100100000, guid: 222e404172c7d2f4a9873bf835c3fd51, type: 3}
 --- !u!1 &1064212780103918909 stripped
 GameObject:
@@ -52,3 +55,25 @@ MonoBehaviour:
   virarParaOJogador: 1
   chamadoDeLonge: {fileID: 0}
   distanciaDoChamado: 10
+--- !u!114 &8382904796852899701
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1064212780103918909}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bac78e4dcd9342bea48d9c00c18427ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PasseioDoNPC
+  rota: []
+  raioDaVolta: 5
+  pontosDaVolta: 5
+  velocidade: 1.1
+  velocidadeDaAnimacao: 1.1
+  velocidadeDeGiro: 240
+  pausaNosPontos: {x: 1.5, y: 4}
+  pararPertoDoJogador: 3.5
+  animacaoParado: {fileID: 8311409832513478555, guid: af9e678ba12264d44bceae7e95fc5a6d, type: 3}
+  animacaoAndando: {fileID: 5172903846610298817, guid: 8bc108ea9ea8efb479ac88a9fd668ff1, type: 3}

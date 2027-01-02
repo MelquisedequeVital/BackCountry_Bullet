@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /// <summary>
 /// Qualquer componente que pode impedir o tiro por um tempo (ex.: arma recarregando).
@@ -22,9 +23,9 @@ public interface IMunicao
 
 /// <summary>
 /// Limite de tiros seguidos: depois de "Tiros Por Carga" disparos, a arma recarrega sozinha.
-/// Também recarrega se o jogador ficar um tempo sem atirar com a carga incompleta.
+/// Também recarrega quando o jogador aperta R ou fica um tempo sem atirar com a carga incompleta.
 /// A recarga só anda com a arma NA MÃO: guardando a arma ela pausa, e continua ao sacar de novo.
-/// (Por enquanto sem munição total; é a base para munição e recarga na tecla R no futuro.)
+/// (Por enquanto sem munição total.)
 /// </summary>
 public class CargaDaArma : MonoBehaviour, IReacaoAoTiro, IPermissaoDeTiro, IMunicao
 {
@@ -40,6 +41,9 @@ public class CargaDaArma : MonoBehaviour, IReacaoAoTiro, IPermissaoDeTiro, IMuni
     [Tooltip("Recarrega sozinho depois de tantos segundos sem atirar, se a carga não estiver cheia (0 = nunca)")]
     [Min(0f)]
     public float recarregarSozinhoApos = 2f;
+
+    [Tooltip("Tecla para recarregar antes de a carga acabar")]
+    public Key teclaDeRecarregar = Key.R;
 
     [Header("Som (opcional)")]
     [Tooltip("Som tocado ao começar a recarga (ex.: sfx_wpn_ar_reload_01_magOut)")]
@@ -75,6 +79,9 @@ public class CargaDaArma : MonoBehaviour, IReacaoAoTiro, IPermissaoDeTiro, IMuni
     {
         if (!EstaArmado()) return; // arma guardada: nada anda (a recarga fica pausada)
 
+        if (!Recarregando && JogadorQuerRecarregar())
+            IniciarRecarga();
+
         if (Recarregando)
             AvancarRecarga(Time.deltaTime);
         else
@@ -94,6 +101,13 @@ public class CargaDaArma : MonoBehaviour, IReacaoAoTiro, IPermissaoDeTiro, IMuni
     private bool EstaArmado()
     {
         return estadoArma == null || estadoArma.EstaArmado;
+    }
+
+    private bool JogadorQuerRecarregar()
+    {
+        if (Keyboard.current == null || TirosRestantes >= tirosPorCarga) return false;
+        if (CaixaDeDialogo.EstaAberta || FluxoDoJogo.JogoParado) return false;
+        return Keyboard.current[teclaDeRecarregar].wasPressedThisFrame;
     }
 
     private void ContarTempoSemAtirar(float deltaTime)

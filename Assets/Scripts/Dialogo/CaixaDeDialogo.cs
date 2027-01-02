@@ -10,7 +10,7 @@ using UnityEngine.UI;
 ///  - Conversa: caixa embaixo com o nome e o texto aparecendo letra por letra. E / Espaço / clique passa a fala.
 ///    Enquanto está aberta, o jogador fica parado (não anda, não atira, não esquiva, não saca a arma)
 ///    e a câmera vai para a diagonal mostrando o jogador e o NPC.
-///  - Dica: caixa amarela no alto. Aparece quando a conversa termina e fica um tempo na tela, para o jogador fazer o que ela pede.
+///  - Dica: caixa amarela embaixo, acima do aviso "[E] Falar". Aparece quando a conversa termina e fica um tempo na tela, para o jogador fazer o que ela pede.
 ///  - Legenda: fala solta que não trava o jogador (ex.: o NPC chamando de longe).
 ///  - Aviso "[E] Falar com ...": aparece perto de um NPC com conversa disponível.
 ///  - Alerta: texto vermelho no topo da tela (ex.: o jogador bateu no limite da cidade).
@@ -431,9 +431,9 @@ public class CaixaDeDialogo : MonoBehaviour
         textoDoIndicador.text = "[E]";
         caixa.SetActive(false);
 
-        // Dica (caixa amarela no alto, cresce conforme o texto)
+        // Dica (caixa amarela embaixo, cresce para cima conforme o texto)
         RectTransform dica = CriarImagem("Dica", raiz.transform, new Color(1f, 0.82f, 0.25f, 0.92f));
-        Ancorar(dica, new Vector2(0.5f, 1f), new Vector2(0f, -140f), new Vector2(900f, 0f));
+        Ancorar(dica, new Vector2(0.5f, 0f), new Vector2(0f, 185f), new Vector2(900f, 0f));
         VerticalLayoutGroup layout = dica.gameObject.AddComponent<VerticalLayoutGroup>();
         layout.padding = new RectOffset(24, 24, 14, 16);
         layout.childControlWidth = layout.childControlHeight = true;
@@ -444,7 +444,7 @@ public class CaixaDeDialogo : MonoBehaviour
         painelDaDica = dica.gameObject;
         painelDaDica.SetActive(false);
 
-        // Alerta (texto vermelho no topo, acima da dica)
+        // Alerta (texto vermelho no topo)
         RectTransform alerta = CriarImagem("Alerta", raiz.transform, new Color(0f, 0f, 0f, 0.75f));
         Ancorar(alerta, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(620f, 76f));
         textoDoAlerta = CriarTexto("Texto", alerta, 42, FontStyle.Bold, TextAnchor.MiddleCenter, new Color(1f, 0.2f, 0.15f));

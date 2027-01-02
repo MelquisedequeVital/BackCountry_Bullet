@@ -1607,6 +1607,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4416926081852918481, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5947624829691402695}
+    - targetCorrespondingSourceObject: {fileID: 4416926081852918481, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6133344545206230183}
   m_SourcePrefab: {fileID: 100100000, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
 --- !u!1 &2369790847113880593 stripped
 GameObject:
@@ -1663,7 +1666,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f715df9ea03de4395985558ac2a4b635, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ControladorMira
-  imagemMira: {fileID: 3093983494336314379}
+  imagemMira: {fileID: 0}
 --- !u!114 &9013246308401885759
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2641,6 +2644,12 @@ MonoBehaviour:
   tamanhoNoGolpeFinal: 42
   corDoDano: {r: 1, g: 1, b: 1, a: 1}
   corDoGolpeFinal: {r: 1, g: 0.55, b: 0.15, a: 1}
+  corNaCabeca: {r: 1, g: 0.85, b: 0.2, a: 1}
+  tamanhoNaCabeca: 38
+  corNoPontoFraco: {r: 1, g: 0.3, b: 0.85, a: 1}
+  tamanhoNoPontoFraco: 40
+  corNaArmadura: {r: 0.62, g: 0.66, b: 0.72, a: 1}
+  tamanhoNaArmadura: 24
   subida: 1.2
   duracao: 0.8
   espalhamento: 0.35
@@ -2661,3 +2670,30 @@ MonoBehaviour:
   cor: {r: 1, g: 0.15, b: 0.1, a: 0.9}
   duracao: 1.2
   maximoNaTela: 4
+--- !u!114 &6133344545206230183
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2369790847113880593}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58f6227fa85d4b10832388db620b7692, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiraNaTela
+  comprimentoDaLinha: 11
+  espessura: 3
+  tamanhoDoPonto: 3
+  aberturaParado: 8
+  aberturaAndando: 15
+  aberturaMirando: 4
+  aberturaPorTiro: 12
+  velocidadeDeVolta: 12
+  corNormal: {r: 1, g: 1, b: 1, a: 0.9}
+  corNoInimigo: {r: 1, g: 0.25, b: 0.2, a: 1}
+  opacidadeRecarregando: 0.35
+  alcance: 100
+  camadas:
+    serializedVersion: 2
+    m_Bits: 4294967295

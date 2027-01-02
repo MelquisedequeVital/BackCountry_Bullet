@@ -12,6 +12,17 @@ public class NumerosDeDano : MonoBehaviour
     public Color corDoDano = Color.white;
     public Color corDoGolpeFinal = new Color(1f, 0.55f, 0.15f);
 
+    [Header("Tipos de acerto")]
+    [Tooltip("Tiro na cabeça")]
+    public Color corNaCabeca = new Color(1f, 0.85f, 0.2f);
+    [Min(8)] public int tamanhoNaCabeca = 38;
+    [Tooltip("Ponto fraco aberto (ex.: Brutamontes cansado, chefe atordoado): o dano é multiplicado")]
+    public Color corNoPontoFraco = new Color(1f, 0.3f, 0.85f);
+    [Min(8)] public int tamanhoNoPontoFraco = 40;
+    [Tooltip("Acerto na armadura: o dano é reduzido")]
+    public Color corNaArmadura = new Color(0.62f, 0.66f, 0.72f);
+    [Min(8)] public int tamanhoNaArmadura = 24;
+
     [Header("Movimento")]
     [Tooltip("Quanto o número sobe (m) até sumir")]
     public float subida = 1.2f;
@@ -27,6 +38,7 @@ public class NumerosDeDano : MonoBehaviour
         public Vector3 posicao;
         public float idade;
         public Color cor;
+        public float pulo;
     }
 
     private readonly List<Numero> numeros = new List<Numero>();
@@ -36,10 +48,12 @@ public class NumerosDeDano : MonoBehaviour
     private RectTransform raiz;
     private Camera cameraPrincipal;
     private Font fonte;
+    private DisparoRaycast disparo;
 
     void Start()
     {
         cameraPrincipal = Camera.main;
+        disparo = GetComponent<DisparoRaycast>();
         fonte = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         Montar();
 
@@ -86,7 +100,7 @@ public class NumerosDeDano : MonoBehaviour
 
             RectTransformUtility.ScreenPointToLocalPointInRectangle(raiz, naTela, null, out Vector2 local);
             numero.rect.anchoredPosition = local;
-            numero.rect.localScale = Vector3.one * (1f + 0.6f * Mathf.Clamp01(1f - t / 0.15f));
+            numero.rect.localScale = Vector3.one * (1f + numero.pulo * Mathf.Clamp01(1f - t / 0.15f));
 
             Color cor = numero.cor;
             cor.a = Mathf.Clamp01((1f - t) / 0.4f);
@@ -98,17 +112,43 @@ public class NumerosDeDano : MonoBehaviour
     {
         if (canvas == null) return;
 
+        float multiplicador = MultiplicadorDoAlvo(vida);
         bool golpeFinal = !vida.EstaVivo;
+        bool pontoFraco = multiplicador > 1f;
+        bool naCabeca = disparo != null && disparo.AcertandoACabeca;
+        bool naArmadura = multiplicador < 1f && !naCabeca;
+        bool critico = pontoFraco || naCabeca;
+
         Numero numero = PegarNumeroLivre();
         Vector2 lado = UnityEngine.Random.insideUnitCircle * espalhamento;
         numero.posicao = ponto + new Vector3(lado.x, 0.2f, lado.y);
         numero.idade = 0f;
-        numero.cor = golpeFinal ? corDoGolpeFinal : corDoDano;
+        numero.pulo = critico || golpeFinal ? 1f : 0.6f;
         numero.texto.text = Mathf.CeilToInt(quantidade).ToString();
-        numero.texto.fontSize = golpeFinal ? tamanhoNoGolpeFinal : tamanhoDaFonte;
+
+        if (golpeFinal) Aplicar(numero, corDoGolpeFinal, tamanhoNoGolpeFinal);
+        else if (pontoFraco) Aplicar(numero, corNoPontoFraco, tamanhoNoPontoFraco);
+        else if (naCabeca) Aplicar(numero, corNaCabeca, tamanhoNaCabeca);
+        else if (naArmadura) Aplicar(numero, corNaArmadura, tamanhoNaArmadura);
+        else Aplicar(numero, corDoDano, tamanhoDaFonte);
+
         numero.texto.enabled = false;
         numero.rect.SetAsLastSibling();
         numero.rect.gameObject.SetActive(true);
+    }
+
+    private static void Aplicar(Numero numero, Color cor, int tamanho)
+    {
+        numero.cor = cor;
+        numero.texto.fontSize = tamanho;
+    }
+
+    private static float MultiplicadorDoAlvo(Vida vida)
+    {
+        float multiplicador = 1f;
+        foreach (IModificadorDeDano modificador in vida.GetComponents<IModificadorDeDano>())
+            multiplicador *= modificador.MultiplicadorDeDano;
+        return multiplicador;
     }
 
     private Numero PegarNumeroLivre()

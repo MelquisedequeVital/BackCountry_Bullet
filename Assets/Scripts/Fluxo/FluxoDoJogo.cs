@@ -146,7 +146,7 @@ public class FluxoDoJogo : MonoBehaviour
         Keyboard teclado = Keyboard.current;
         if (teclado == null) return;
 
-        if (escPausa && teclado.escapeKey.wasPressedThisFrame)
+        if (escPausa && !Controles.EsperandoTecla && teclado.escapeKey.wasPressedThisFrame)
         {
             if (EstadoAtual == Estado.Jogando) Pausar();
             else if (EstadoAtual == Estado.Pausado) Continuar();

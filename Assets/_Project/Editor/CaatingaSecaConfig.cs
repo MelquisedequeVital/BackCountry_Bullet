@@ -31,6 +31,8 @@ namespace BackcountryBullet.EditorTools
             public bool pertoDePedra;
             [Range(0f, 12f), Tooltip("Inclinação aleatória (graus)")]
             public float inclinacao = 4f;
+            [Range(0f, 1f), Tooltip("Quanto acompanha a ladeira: 0 = em pé (árvores), 1 = deitada no chão (galho caído, cacto rasteiro)")]
+            public float acompanhaOChao;
             [Range(0f, 1f), Tooltip("Densidade máxima nas áreas onde havia casas")]
             public float nasAreasLiberadas = 0.3f;
         }

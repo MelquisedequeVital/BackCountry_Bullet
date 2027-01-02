@@ -1,6 +1,5 @@
 using StarterAssets;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 /// <summary>Qual esquiva está acontecendo agora.</summary>
 public enum TipoDeEsquiva
@@ -22,7 +21,7 @@ public interface IEstadoEsquiva
 }
 
 /// <summary>
-/// Esquiva na tecla Ctrl esquerdo (ajustável), na direção em que o jogador está andando.
+/// Esquiva (tecla escolhida no menu; padrão Ctrl esquerdo), na direção em que o jogador está andando.
 /// - Desarmado (mergulho): vira o personagem para a direção e mergulha para frente.
 /// - Armado: continua olhando para a mira e escolhe a animação pela direção
 ///   (frente, trás, esquerda ou direita).
@@ -31,10 +30,6 @@ public interface IEstadoEsquiva
 [RequireComponent(typeof(Animator), typeof(CharacterController))]
 public class Esquiva : MonoBehaviour, IEstadoEsquiva, IFonteDeInvencibilidade
 {
-    [Header("Comando")]
-    [Tooltip("Tecla da esquiva (o botão direito do mouse é a mira)")]
-    public Key teclaEsquiva = Key.LeftCtrl;
-
     [Header("Invencibilidade (só no mergulho desarmado)")]
     [Tooltip("Em que ponto do mergulho (0 a 1) o personagem fica invencível")]
     [Range(0f, 1f)]
@@ -205,7 +200,7 @@ public class Esquiva : MonoBehaviour, IEstadoEsquiva, IFonteDeInvencibilidade
 
     private bool JogadorQuerEsquivar()
     {
-        return Keyboard.current != null && Keyboard.current[teclaEsquiva].wasPressedThisFrame && !FluxoDoJogo.JogoParado;
+        return Controles.Apertou(Comando.Esquivar) && !FluxoDoJogo.JogoParado;
     }
 
     private bool PodeEsquivar()

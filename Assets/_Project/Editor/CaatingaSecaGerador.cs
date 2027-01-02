@@ -106,8 +106,9 @@ namespace BackcountryBullet.EditorTools
                         if (!mapa.Livre(p, tronco) || !ocupado.Cabe(p, esp.espaco)) continue;
 
                         var o = (GameObject)PrefabUtility.InstantiatePrefab(prefab, pai);
-                        o.transform.SetPositionAndRotation(mapa.NoChao(p), Quaternion.Euler(ix, giro, iz));
+                        o.transform.SetPositionAndRotation(mapa.NoChao(p), mapa.Ladeira(p, esp.acompanhaOChao) * Quaternion.Euler(ix, giro, iz));
                         o.transform.localScale = Vector3.one * escala;
+                        AssentarNoChao.NoTerreno(o.transform, terreno); // pela base da malha: o pivô sozinho deixa vão na ladeira
                         ocupado.Por(p, esp.espaco); feitos++;
                     }
                 }
@@ -232,6 +233,9 @@ namespace BackcountryBullet.EditorTools
             }
 
             public Vector3 NoChao(Vector2 p) => new Vector3(p.x, terreno.SampleHeight(new Vector3(p.x, 0f, p.y)) + origem.y, p.y);
+
+            public Quaternion Ladeira(Vector2 p, float quanto) => Quaternion.Slerp(Quaternion.identity,
+                Quaternion.FromToRotation(Vector3.up, td.GetInterpolatedNormal((p.x - origem.x) / td.size.x, (p.y - origem.z) / td.size.z)), quanto);
 
             /// <summary>0 = nada, 1 = mata cheia: estrada, manchas irregulares e áreas onde havia casas.</summary>
             public float Densidade(Vector2 p, float agrupamento, float tetoLiberada)

@@ -1,6 +1,5 @@
 using StarterAssets;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
 
 public class EquiparArma : MonoBehaviour, IEstadoArma
@@ -11,9 +10,6 @@ public class EquiparArma : MonoBehaviour, IEstadoArma
 
     [Tooltip("Nome exato da camada da arma no Animator")]
     public string nomeCamadaArmas = "Armas";
-
-    [Tooltip("Tecla para sacar ou guardar a arma")]
-    public Key teclaEquipar = Key.Q;
 
     [Tooltip("Velocidade com que os braços levantam ou abaixam")]
     public float velocidadeTransicao = 8f;
@@ -30,7 +26,7 @@ public class EquiparArma : MonoBehaviour, IEstadoArma
     [Range(0.2f, 1f)]
     public float velocidadeSemMirar = 1f;
 
-    [Tooltip("Velocidade enquanto mira, segurando o botão direito do mouse (1 = normal, 0.5 = metade). Mirando não dá para correr.")]
+    [Tooltip("Velocidade enquanto mira, segurando o botão de mirar (1 = normal, 0.5 = metade). Mirando não dá para correr.")]
     [Range(0.2f, 1f)]
     [FormerlySerializedAs("velocidadeArmado")]
     public float velocidadeMirando = 0.5f;
@@ -60,7 +56,11 @@ public class EquiparArma : MonoBehaviour, IEstadoArma
     public bool EstaArmado => estaArmado;
 
     /// <summary>Com a arma na mão e segurando o botão de mirar.</summary>
-    public bool EstaMirando { get; private set; }
+    public bool EstaMirando => MiraSegurada && !EstaEsquivando();
+
+    /// <summary>Igual a EstaMirando, mas continua valendo na esquiva armada (usada pela câmera e pela pose).</summary>
+    public bool MiraSegurada => isActiveAndEnabled && estaArmado && !EstaMergulhando()
+        && !CaixaDeDialogo.EstaAberta && !FluxoDoJogo.JogoParado && Controles.Segurando(Comando.Mirar);
 
     private Animator animator;
     private IEstadoEsquiva estadoEsquiva;
@@ -85,6 +85,18 @@ public class EquiparArma : MonoBehaviour, IEstadoArma
         AtualizarVisibilidadeArma();
         AtualizarPoseAnimacao();
         AtualizarMira();
+    }
+
+    // Morto, o jogador perde este componente: a velocidade e a sensibilidade de mira não podem ficar presas
+    void OnDisable()
+    {
+        fatorMirando = 0f;
+        if (controleMovimento != null)
+        {
+            controleMovimento.CorridaPermitida = true;
+            controleMovimento.MultiplicadorDeVelocidade = 1f;
+        }
+        if (controleMira != null) controleMira.SensibilidadeDoMouse = SensibilidadeDaCamera.Normal;
     }
 
     // Roda após o Animator calcular a pose do frame para alinhar o tronco
@@ -124,12 +136,12 @@ public class EquiparArma : MonoBehaviour, IEstadoArma
         }
     }
 
-    // 3. Detecta o clique na tecla configurada (Q). Não troca de arma no meio da esquiva.
+    // 3. Detecta a tecla de sacar / guardar. Não troca de arma no meio da esquiva.
     private void VerificarComandoTeclado()
     {
-        if (Keyboard.current == null || EstaEsquivando() || EstaDerrubado() || CaixaDeDialogo.EstaAberta || FluxoDoJogo.JogoParado) return;
+        if (EstaEsquivando() || EstaDerrubado() || CaixaDeDialogo.EstaAberta || FluxoDoJogo.JogoParado) return;
 
-        if (Keyboard.current[teclaEquipar].wasPressedThisFrame)
+        if (Controles.Apertou(Comando.SacarArma))
         {
             AlternarEstadoArma();
         }
@@ -192,23 +204,17 @@ public class EquiparArma : MonoBehaviour, IEstadoArma
     //    e a sensibilidade do mouse acompanha (cada uma tem o seu ajuste no menu).
     private void AtualizarMira()
     {
-        EstaMirando = JogadorQuerMirar();
-        fatorMirando = Mathf.MoveTowards(fatorMirando, EstaMirando ? 1f : 0f, transicaoDaMira * Time.deltaTime);
+        bool mirando = EstaMirando;
+        fatorMirando = Mathf.MoveTowards(fatorMirando, mirando ? 1f : 0f, transicaoDaMira * Time.deltaTime);
 
         if (controleMovimento != null)
         {
-            controleMovimento.CorridaPermitida = !EstaMirando;
+            controleMovimento.CorridaPermitida = !mirando;
             controleMovimento.MultiplicadorDeVelocidade = Mathf.Lerp(estaArmado ? velocidadeSemMirar : 1f, velocidadeMirando, fatorMirando);
         }
 
         if (controleMira != null)
             controleMira.SensibilidadeDoMouse = Mathf.Lerp(SensibilidadeDaCamera.Normal, SensibilidadeDaCamera.AoMirar, fatorMirando);
-    }
-
-    private bool JogadorQuerMirar()
-    {
-        if (!estaArmado || EstaEsquivando() || EstaDerrubado() || CaixaDeDialogo.EstaAberta || FluxoDoJogo.JogoParado) return false;
-        return Mouse.current != null && Mouse.current.rightButton.isPressed;
     }
 
     private float CalcularPesoAlvo()

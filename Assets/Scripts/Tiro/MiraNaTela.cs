@@ -12,7 +12,7 @@ public class MiraNaTela : MonoBehaviour, IReacaoAoTiro
     [Header("Abertura (distância do centro até as linhas)")]
     [Min(0f)] public float aberturaParado = 8f;
     [Min(0f)] public float aberturaAndando = 15f;
-    [Tooltip("Segurando o botão direito a mira fecha")]
+    [Tooltip("Abertura parado. A mira só aparece mirando, e começa aberta em 'Abertura Parado' antes de fechar aqui")]
     [Min(0f)] public float aberturaMirando = 4f;
     [Tooltip("Quanto a mira abre a cada tiro")]
     [Min(0f)] public float aberturaPorTiro = 12f;
@@ -74,13 +74,14 @@ public class MiraNaTela : MonoBehaviour, IReacaoAoTiro
         if (canvas == null) return;
         if (cameraPrincipal == null) cameraPrincipal = Camera.main;
 
-        bool armado = estadoArma != null && estadoArma.EstaArmado;
+        bool mirando = estadoArma != null && estadoArma.EstaMirando;
         bool vivo = vida == null || vida.EstaVivo;
-        bool visivel = armado && vivo && cameraPrincipal != null && !CaixaDeDialogo.EstaAberta && !FluxoDoJogo.JogoParado;
+        bool visivel = mirando && vivo && cameraPrincipal != null && !CaixaDeDialogo.EstaAberta && !FluxoDoJogo.JogoParado;
         raiz.gameObject.SetActive(visivel);
         if (!visivel)
         {
             recuo = 0f;
+            abertura = aberturaParado;
             return;
         }
 

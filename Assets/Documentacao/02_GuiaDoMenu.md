@@ -75,14 +75,14 @@ Textos tirados do roteiro (`Assets/Roteiro/Tutorial/`). Podem mudar o visual à 
 | **Vitória** | cena do jogo | "A água voltou pra vila." | **Jogar de novo** → `ReiniciarTudo` · **Menu principal** → `IrParaOMenuPrincipal` |
 | **Controles** (opcional) | menu principal e/ou pausa | lista abaixo | **Voltar** (só esconde a tela) |
 
-**Lista de controles** (para a tela de Controles, se fizerem):
+**Teclas padrão** (o jogador pode trocar em Configurações > Controles; a lista da tela é montada sozinha):
 | Tecla | Ação |
 |---|---|
 | W A S D | andar |
 | Shift | correr (menos enquanto mira) |
 | Mouse | olhar em volta |
 | Q | sacar / guardar a arma |
-| Botão esquerdo | atirar (5 tiros, recarrega sozinha) |
+| Botão esquerdo | atirar, só enquanto mira (5 tiros, recarrega sozinha) |
 | R | recarregar antes de acabar a carga |
 | Botão direito (segurar) | mirar (mais lento, sem correr) |
 | Ctrl esquerdo | esquivar (armado: passo para o lado; desarmado: mergulho invencível) |

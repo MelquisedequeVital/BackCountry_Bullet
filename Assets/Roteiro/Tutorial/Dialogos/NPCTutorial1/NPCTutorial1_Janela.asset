@@ -15,30 +15,30 @@ MonoBehaviour:
   falas:
   - tipo: 0
     quem: 0
-    personagem: ""
-    texto: "Tá vendo aquelas latas azuis ali na estrada? Guardas da NimbusCorp. Botaram os bichos aí pra ninguém passar pro resto da vila e reclamar da água. Cabra que chega perto apanha."
+    personagem: 
+    texto: "T\xE1 vendo aquelas latas azuis ali na estrada? Guardas da NimbusCorp. Botaram os bichos a\xED pra ningu\xE9m passar pro resto da vila e reclamar da \xE1gua. Cabra que chega perto apanha."
   - tipo: 0
     quem: 1
-    personagem: ""
-    texto: "E ninguém fez nada?"
+    personagem: 
+    texto: "E ningu\xE9m fez nada?"
   - tipo: 0
     quem: 0
-    personagem: ""
-    texto: "Tentaram. Tão até hoje com o queixo torto. Mas tu... Faz o seguinte, cangaceiro: tira essas pragas da estrada, e a cerveja é por conta da casa. A última da safra antes da seca."
+    personagem: 
+    texto: "Tentaram. T\xE3o at\xE9 hoje com o queixo torto. Mas tu... Faz o seguinte, cangaceiro: tira essas pragas da estrada, e a cerveja \xE9 por conta da casa. A \xFAltima da safra antes da seca."
   - tipo: 0
     quem: 1
-    personagem: ""
-    texto: "Fechado."
+    personagem: 
+    texto: Fechado.
   - tipo: 1
     quem: 0
-    personagem: ""
-    texto: "Aperte <b>Q</b> para sacar ou guardar a arma."
+    personagem: 
+    texto: Aperte <b>{sacar}</b> para sacar ou guardar a arma.
   - tipo: 0
     quem: 0
-    personagem: ""
-    texto: "Sai pela porta e segue a estrada. Só não deixa eles chegarem perto, que o soco daquilo derruba boi."
+    personagem: 
+    texto: "Sai pela porta e segue a estrada. S\xF3 n\xE3o deixa eles chegarem perto, que o soco daquilo derruba boi."
   - tipo: 1
     quem: 0
-    personagem: ""
-    texto: "<b>Botão esquerdo do mouse</b> para atirar. A arma tem <b>5 tiros</b> e recarrega sozinha."
+    personagem: 
+    texto: Segure <b>{mirar}</b> para mirar e aperte <b>{atirar}</b> para atirar. A arma tem <b>5 tiros</b> e recarrega sozinha.
   sortearUmaFala: 0

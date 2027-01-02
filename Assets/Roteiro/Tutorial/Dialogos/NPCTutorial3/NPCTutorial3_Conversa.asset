@@ -44,7 +44,7 @@ MonoBehaviour:
   - tipo: 1
     quem: 0
     personagem: 
-    texto: Aperte <b>Q</b> para desarmar e o <b>Ctrl esquerdo</b> para desviar.
+    texto: Aperte <b>{sacar}</b> para desarmar e <b>{esquivar}</b> para desviar.
   - tipo: 0
     quem: 0
     personagem: 

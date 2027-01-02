@@ -16,22 +16,38 @@ namespace BackcountryBullet.EditorTools
         public const string Pasta = "Assets/_Project/Environment/CaatingaSeca";
         const string PastaMalhas = Pasta + "/Meshes", PastaPrefabs = Pasta + "/Prefabs";
 
-        // Cada linha da paleta é um degradê da base (esquerda) para a ponta (direita) da planta
-        enum Cor { GalhoCinza, GalhoMarrom, Umbuzeiro, Mandacaru, Facheiro, XiqueXique, Macambira, Coroa, CoroaTopo, Capim, FolhaSeca }
-        static readonly (Color32 a, Color32 b)[] Paleta =
+        // Cada linha da paleta é um degradê da base (esquerda) para a ponta (direita) da planta, em três tons (escuro, médio e claro).
+        // Cores da caatinga na estiagem, medidas em docs/Referencias_Estiagem/referencia.png
+        enum Cor { GalhoCinza, GalhoMarrom, Umbuzeiro, Mandacaru, Facheiro, XiqueXique, Macambira, Coroa, CoroaTopo, Capim, FolhaSeca, GalhoNoChao }
+        static readonly (string baixo, string meio, string ponta)[] Paleta =
         {
-            (new Color32(112, 101,  92, 255), new Color32(181, 172, 160, 255)),
-            (new Color32( 92,  78,  67, 255), new Color32(146, 131, 117, 255)),
-            (new Color32(104,  92,  82, 255), new Color32(160, 148, 134, 255)),
-            (new Color32(104,  98,  76, 255), new Color32( 92, 112,  80, 255)),
-            (new Color32( 98,  96,  78, 255), new Color32(104, 119,  92, 255)),
-            (new Color32( 92,  94,  62, 255), new Color32(122, 130,  84, 255)),
-            (new Color32(110, 108,  62, 255), new Color32(158, 112,  74, 255)),
-            (new Color32( 78,  88,  56, 255), new Color32(108, 118,  76, 255)),
-            (new Color32(140,  58,  44, 255), new Color32(164,  84,  62, 255)),
-            (new Color32(128, 106,  64, 255), new Color32(196, 172, 112, 255)),
-            (new Color32(118,  86,  54, 255), new Color32(150, 116,  72, 255)),
+            ("6A5B4E", "918479", "A29992"), // galhos cinza
+            ("4F3E31", "7F7064", "918479"), // galhos marrons
+            ("4F3E31", "6A5B4E", "918479"), // umbuzeiro
+            ("4D4A24", "7D7442", "B2977F"), // mandacaru: verde-oliva seco com a ponta cor de palha
+            ("4D4A24", "66602F", "B2977F"), // facheiro
+            ("4D4A24", "7D7442", "B2977F"), // xique-xique
+            ("66602F", "91745C", "B5977D"), // macambira
+            ("4D4A24", "66602F", "B2977F"), // coroa-de-frade
+            ("624C3A", "7C4A3A", "91745C"), // topo da coroa-de-frade
+            ("91745C", "A08468", "B5977D"), // capim
+            ("624C3A", "91745C", "B5977D"), // folha seca
+            ("624C3A", "91745C", "B5977D"), // galho caído
         };
+        static readonly float[] Tons = { 0.84f, 1f, 1.13f };
+        const float MeioDaPaleta = 0.72f;
+
+        // Tom da planta que está sendo criada (linha da paleta): as variações de uma espécie saem do mesmo material
+        static int tom = 1;
+
+        static Color CorDaPaleta(int linha, float k)
+        {
+            var (baixo, meio, ponta) = Paleta[linha / Tons.Length];
+            Color c = k < MeioDaPaleta ? Color.Lerp(Hex(baixo), Hex(meio), k / MeioDaPaleta) : Color.Lerp(Hex(meio), Hex(ponta), (k - MeioDaPaleta) / (1f - MeioDaPaleta));
+            c *= Tons[linha % Tons.Length]; c.a = 1f;
+            return c;
+        }
+        static Color Hex(string h) { ColorUtility.TryParseHtmlString("#" + h, out var c); return c; }
 
         // ------------------------------------------------------------------ malha
 
@@ -42,7 +58,7 @@ namespace BackcountryBullet.EditorTools
             readonly List<int> t = new List<int>();
             public int Triangulos => t.Count / 3;
 
-            static Vector2 Uv(Cor cor, float k) => new Vector2(Mathf.Lerp(0.05f, 0.95f, k), ((int)cor + 0.5f) / Paleta.Length);
+            static Vector2 Uv(Cor cor, float k) => new Vector2(Mathf.Lerp(0.05f, 0.95f, k), ((int)cor * Tons.Length + tom + 0.5f) / (Paleta.Length * Tons.Length));
 
             /// <summary>Tubo que segue os pontos. costelas > 0 alterna o raio para formar as quinas do cacto.</summary>
             public void Tubo(IReadOnlyList<Vector3> p, IReadOnlyList<float> raio, int lados, Cor cor, float k0, float k1, float costelas = 0f, bool ponta = true)
@@ -333,8 +349,8 @@ namespace BackcountryBullet.EditorTools
         {
             var g = new Rng(seed); var ramos = new List<Ramo>();
             Crescer(g, ramos, new Vector3(-0.8f, 0.05f, 0f), new Vector3(1f, 0.02f, 0.1f).normalized, 1.5f, 0.045f, 0, 3, 2, 0.16f, -0.02f, 38f);
-            foreach (var r in ramos) for (int i = 0; i < r.p.Count; i++) { var q = r.p[i]; q.y = Mathf.Clamp(q.y, 0.02f, 0.42f); r.p[i] = q; }
-            var m = new Malha(); Desenhar(m, ramos, lod, Cor.GalhoCinza, 3);
+            foreach (var r in ramos) for (int i = 0; i < r.p.Count; i++) { var q = r.p[i]; q.y = Mathf.Clamp(q.y - 0.03f, 0f, 0.38f); r.p[i] = q; }
+            var m = new Malha(); Desenhar(m, ramos, lod, Cor.GalhoNoChao, 3);
             return m;
         }
 
@@ -345,22 +361,22 @@ namespace BackcountryBullet.EditorTools
             foreach (var p in new[] { Pasta, PastaMalhas, PastaPrefabs }) if (!AssetDatabase.IsValidFolder(p)) { Directory.CreateDirectory(p); AssetDatabase.Refresh(); }
             var mat = CriarMaterial();
 
-            var jurema = new[] { Jurema(11), Jurema(27) };
+            var jurema = new[] { Jurema(11), Jurema(27), Jurema(63) };
             System.Func<int, Malha> Jurema(int s) => lod => Mata(s, lod, Cor.GalhoCinza, 6, 1.3f, 0.034f, 3, 3, 0.6f, 0.1f, 52f, 46f);
-            var arbusto = new[] { Arbusto(5), Arbusto(18) };
+            var arbusto = new[] { Arbusto(5), Arbusto(18), Arbusto(33) };
             System.Func<int, Malha> Arbusto(int s) => lod => Mata(s, lod, Cor.GalhoMarrom, 6, 0.68f, 0.018f, 3, 3, 0.62f, 0.12f, 50f, 58f);
             var catingueira = new[] { Catingueira(3), Catingueira(44) };
-            System.Func<int, Malha> Catingueira(int s) => lod => Mata(s, lod, Cor.GalhoCinza, 2, 1.9f, 0.1f, 4, 3, 0.5f, 0.12f, 44f, 26f, 0.3f);
+            System.Func<int, Malha> Catingueira(int s) => lod => Mata(s, lod, Cor.GalhoCinza, 2, 1.9f, 0.1f, 4, 3, 0.5f, 0.12f, 44f, 26f); // sem folhas: estiagem
 
             var e = new Dictionary<string, List<GameObject>>
             {
                 ["Umbuzeiro"] = new List<GameObject> { Prefab(c, mat, "Umbuzeiro_01", 0, lod => Umbuzeiro(8, lod), 0.24f, 1.8f) },
-                ["Catingueira"] = new List<GameObject> { Prefab(c, mat, "Catingueira_01", 0, catingueira[0], 0.18f, 2f), Prefab(c, mat, "Catingueira_02", 0, catingueira[1], 0.18f, 2f) },
-                ["Mandacaru"] = new List<GameObject> { Prefab(c, mat, "Mandacaru_01", 0, lod => Mandacaru(2, lod, 4.6f, 8), 0.2f, 3f), Prefab(c, mat, "Mandacaru_02", 0, lod => Mandacaru(9, lod, 3.5f, 6), 0.2f, 2.4f) },
+                ["Catingueira"] = new List<GameObject> { Prefab(c, mat, "Catingueira_01", 0, catingueira[0], 0.18f, 2f, 0), Prefab(c, mat, "Catingueira_02", 0, catingueira[1], 0.18f, 2f, 2) },
+                ["Mandacaru"] = new List<GameObject> { Prefab(c, mat, "Mandacaru_01", 0, lod => Mandacaru(2, lod, 4.6f, 8), 0.2f, 3f, 0), Prefab(c, mat, "Mandacaru_02", 0, lod => Mandacaru(9, lod, 3.5f, 6), 0.2f, 2.4f, 2) },
                 ["Facheiro"] = new List<GameObject> { Prefab(c, mat, "Facheiro_01", 0, lod => Facheiro(4, lod), 0.22f, 4.5f) },
-                ["Jurema"] = new List<GameObject> { Prefab(c, mat, "Jurema_01", 1, jurema[0], 0f, 0f), Prefab(c, mat, "Jurema_02", 1, jurema[1], 0f, 0f) },
-                ["ArbustoSeco"] = new List<GameObject> { Prefab(c, mat, "ArbustoSeco_01", 1, arbusto[0], 0f, 0f), Prefab(c, mat, "ArbustoSeco_02", 1, arbusto[1], 0f, 0f) },
-                ["XiqueXique"] = new List<GameObject> { Prefab(c, mat, "XiqueXique_01", 2, lod => XiqueXique(6, lod), 0f, 0f), Prefab(c, mat, "XiqueXique_02", 2, lod => XiqueXique(21, lod), 0f, 0f) },
+                ["Jurema"] = new List<GameObject> { Prefab(c, mat, "Jurema_01", 1, jurema[0], 0f, 0f, 1), Prefab(c, mat, "Jurema_02", 1, jurema[1], 0f, 0f, 2), Prefab(c, mat, "Jurema_03", 1, jurema[2], 0f, 0f, 0) },
+                ["ArbustoSeco"] = new List<GameObject> { Prefab(c, mat, "ArbustoSeco_01", 1, arbusto[0], 0f, 0f, 1), Prefab(c, mat, "ArbustoSeco_02", 1, arbusto[1], 0f, 0f, 2), Prefab(c, mat, "ArbustoSeco_03", 1, arbusto[2], 0f, 0f, 0) },
+                ["XiqueXique"] = new List<GameObject> { Prefab(c, mat, "XiqueXique_01", 2, lod => XiqueXique(6, lod), 0f, 0f, 0), Prefab(c, mat, "XiqueXique_02", 2, lod => XiqueXique(21, lod), 0f, 0f, 2) },
                 ["Macambira"] = new List<GameObject> { Prefab(c, mat, "Macambira_01", 3, lod => Macambira(7), 0f, 0f) },
                 ["CoroaDeFrade"] = new List<GameObject> { Prefab(c, mat, "CoroaDeFrade_01", 3, lod => CoroaDeFrade(), 0f, 0f) },
                 ["GalhoCaido"] = new List<GameObject> { Prefab(c, mat, "GalhoCaido_01", 3, lod => GalhoCaido(13, lod), 0f, 0f) },
@@ -368,6 +384,7 @@ namespace BackcountryBullet.EditorTools
             foreach (var esp in c.especies) if (e.TryGetValue(esp.nome, out var lista)) esp.prefabs = lista;
 
             // Capim: um só renderer, sem LODGroup nem sombra (é desenhado pelo terreno)
+            tom = 1;
             var capim = new GameObject("CapimSeco_Tufo");
             capim.AddComponent<MeshFilter>().sharedMesh = SalvarMalha(TufoDeCapim(3).Criar("CapimSeco_Tufo"));
             var mr = capim.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat; mr.shadowCastingMode = ShadowCastingMode.Off;
@@ -399,9 +416,10 @@ namespace BackcountryBullet.EditorTools
         static Material CriarMaterial()
         {
             string png = Pasta + "/CaatingaSeca_Paleta.png", mat = Pasta + "/CaatingaSeca.mat";
-            const int w = 32, linha = 8;
-            var tex = new Texture2D(w, linha * Paleta.Length, TextureFormat.RGB24, false);
-            for (int y = 0; y < tex.height; y++) for (int x = 0; x < w; x++) tex.SetPixel(x, y, Color.Lerp(Paleta[y / linha].a, Paleta[y / linha].b, x / (w - 1f)));
+            const int w = 32, linha = 4;
+            int linhas = Paleta.Length * Tons.Length;
+            var tex = new Texture2D(w, linha * linhas, TextureFormat.RGB24, false);
+            for (int y = 0; y < tex.height; y++) for (int x = 0; x < w; x++) tex.SetPixel(x, y, CorDaPaleta(y / linha, x / (w - 1f)));
             File.WriteAllBytes(png, tex.EncodeToPNG()); Object.DestroyImmediate(tex);
             AssetDatabase.ImportAsset(png);
             var imp = (TextureImporter)AssetImporter.GetAtPath(png);
@@ -433,8 +451,9 @@ namespace BackcountryBullet.EditorTools
         }
 
         // porte: 0 = grande (3 LODs + colisor no tronco), 1 = arbusto (3 LODs), 2 = média (2 LODs), 3 = pequena (1 LOD)
-        static GameObject Prefab(CaatingaSecaConfig c, Material mat, string nome, int porte, System.Func<int, Malha> criar, float raioTronco, float alturaTronco)
+        static GameObject Prefab(CaatingaSecaConfig c, Material mat, string nome, int porte, System.Func<int, Malha> criar, float raioTronco, float alturaTronco, int tomDaPlanta = 1)
         {
+            tom = tomDaPlanta;
             var raiz = new GameObject(nome);
             int n = porte <= 1 ? 3 : porte == 2 ? 2 : 1;
             Vector3 dist = porte == 0 ? c.lodGrande : c.lodArbusto;

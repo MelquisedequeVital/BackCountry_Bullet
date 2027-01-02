@@ -44,5 +44,5 @@ MonoBehaviour:
   - tipo: 1
     quem: 0
     personagem: 
-    texto: "Com a arma na m\xE3o, aperte o <b>Ctrl esquerdo</b> + uma dire\xE7\xE3o para <b>esquivar sem guardar a arma</b>."
+    texto: "Com a arma na m\xE3o, aperte <b>{esquivar}</b> + uma dire\xE7\xE3o para <b>esquivar sem guardar a arma</b>."
   sortearUmaFala: 0

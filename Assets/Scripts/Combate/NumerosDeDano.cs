@@ -124,7 +124,7 @@ public class NumerosDeDano : MonoBehaviour
         numero.posicao = ponto + new Vector3(lado.x, 0.2f, lado.y);
         numero.idade = 0f;
         numero.pulo = critico || golpeFinal ? 1f : 0.6f;
-        numero.texto.text = Mathf.CeilToInt(quantidade) + (critico ? "!" : "");
+        numero.texto.text = Mathf.CeilToInt(quantidade).ToString();
 
         if (golpeFinal) Aplicar(numero, corDoGolpeFinal, tamanhoNoGolpeFinal);
         else if (pontoFraco) Aplicar(numero, corNoPontoFraco, tamanhoNoPontoFraco);

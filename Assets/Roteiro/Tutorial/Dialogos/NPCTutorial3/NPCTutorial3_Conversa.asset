@@ -15,42 +15,42 @@ MonoBehaviour:
   falas:
   - tipo: 0
     quem: 0
-    personagem: ""
-    texto: "Chapéu de couro, espingarda... e esse teu braço é coisa de bando, num é?"
+    personagem: 
+    texto: "Chap\xE9u de couro, espingarda... e esse teu bra\xE7o \xE9 coisa de bando, num \xE9?"
   - tipo: 0
     quem: 1
-    personagem: ""
-    texto: "Era."
+    personagem: 
+    texto: Era.
   - tipo: 0
     quem: 0
-    personagem: ""
-    texto: "Eu também fui do cangaço, menino, faz muito tempo. Esse olho aqui eu deixei numa briga com a volante. E essa casa velha das luzes piscando é minha: a NimbusCorp puxou a energia da vila toda e deixou só o mau contato. Tu vai passar por aquele portão de lata e luz, lá depois das barricadas?"
+    personagem: 
+    texto: "Eu tamb\xE9m fui do canga\xE7o, menino, faz muito tempo. Esse olho aqui eu deixei numa briga com a volante. E essa casa velha das luzes piscando \xE9 minha: a NimbusCorp puxou a energia da vila toda e deixou s\xF3 o mau contato. Tu vai passar por aquele port\xE3o de lata e luz, l\xE1 depois das barricadas?"
   - tipo: 0
     quem: 1
-    personagem: ""
-    texto: "Vou."
+    personagem: 
+    texto: Vou.
   - tipo: 0
     quem: 0
-    personagem: ""
-    texto: "Então presta atenção. Eles fecharam tudo com sucata, carro velho e barricada. A única passagem é pelo meio da estrada. E do outro lado do portão, no pátio da torre, fica o guarda laranja, o maior bicho da NimbusCorp. Chumbo de espingarda só arranha aquela lataria. E quando ele vem correndo, não tem pulo de lado que salve."
+    personagem: 
+    texto: "Ent\xE3o presta aten\xE7\xE3o. Eles fecharam tudo com sucata, carro velho e barricada. A \xFAnica passagem \xE9 pelo meio da estrada. E do outro lado do port\xE3o, no p\xE1tio da torre, fica o guarda laranja, o maior bicho da NimbusCorp. Chumbo de espingarda s\xF3 arranha aquela lataria. E quando ele vem correndo, n\xE3o tem pulo de lado que salve."
   - tipo: 0
     quem: 1
-    personagem: ""
-    texto: "E faz o quê?"
+    personagem: 
+    texto: "E faz o qu\xEA?"
   - tipo: 0
     quem: 0
-    personagem: ""
-    texto: "No cangaço a gente aprendia: bala se desvia em pé, boi bravo se desvia no chão. Guarda a arma, que ela pesa, e quando o bicho vier, te joga no chão por baixo da carreira dele."
+    personagem: 
+    texto: "No canga\xE7o a gente aprendia: bala se desvia em p\xE9, boi bravo se desvia no ch\xE3o. Guarda a arma, que ela pesa, e quando o bicho vier, te joga no ch\xE3o por baixo da carreira dele."
   - tipo: 1
     quem: 0
-    personagem: ""
-    texto: "Aperte <b>Q</b> para desarmar e o <b>botão direito do mouse</b> para desviar."
+    personagem: 
+    texto: Aperte <b>Q</b> para desarmar e o <b>Ctrl esquerdo</b> para desviar.
   - tipo: 0
     quem: 0
-    personagem: ""
-    texto: "E não fica só deitado olhando, não. Depois da carreira, o bicho fica cansado, abre a guarda. Aí tu saca e mete chumbo."
+    personagem: 
+    texto: "E n\xE3o fica s\xF3 deitado olhando, n\xE3o. Depois da carreira, o bicho fica cansado, abre a guarda. A\xED tu saca e mete chumbo."
   - tipo: 1
     quem: 0
-    personagem: ""
-    texto: "Depois da investida, o robô fica <b>cansado</b>: saque a arma e atire!"
+    personagem: 
+    texto: "Depois da investida, o rob\xF4 fica <b>cansado</b>: saque a arma e atire!"
   sortearUmaFala: 0

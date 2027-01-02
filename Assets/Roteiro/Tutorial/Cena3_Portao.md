@@ -14,7 +14,7 @@
 **SEVERINO:** E faz o quê?
 **DONA SOCORRO:** No cangaço a gente aprendia: bala se desvia em pé, boi bravo se desvia no chão. Guarda a arma, que ela pesa, e quando o bicho vier, te joga no chão por baixo da carreira dele.
 
-> **[DICA]** Aperte **Q** para desarmar e o **botão direito do mouse** para desviar.
+> **[DICA]** Aperte **Q** para desarmar e o **Ctrl esquerdo** para desviar.
 
 **DONA SOCORRO:** E não fica só deitado olhando, não. Depois da carreira, o bicho fica cansado, abre a guarda. Aí tu saca e mete chumbo.
 

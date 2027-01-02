@@ -23,6 +23,7 @@ namespace StarterAssets
         public bool MovimentoBloqueado { get; set; }
         public float MultiplicadorDeVelocidade { get; set; } = 1f;
         public bool CorridaPermitida { get; set; } = true;
+        public float SensibilidadeDoMouse { get; set; } = 1f;
 
         [Header("Player")]
         [Tooltip("Move speed of the character in m/s")]
@@ -207,6 +208,9 @@ namespace StarterAssets
             {
                 //Don't multiply mouse input by Time.deltaTime;
                 float deltaTimeMultiplier = _input.lookFromTouch ? Time.deltaTime : 1.0f;
+
+                // A sensibilidade escolhida no menu vale só para o mouse; o controle continua como era
+                if (IsCurrentDeviceMouse) deltaTimeMultiplier *= SensibilidadeDoMouse;
 
                 _cinemachineTargetYaw += _input.look.x * deltaTimeMultiplier;
                 _cinemachineTargetPitch += _input.look.y * deltaTimeMultiplier;

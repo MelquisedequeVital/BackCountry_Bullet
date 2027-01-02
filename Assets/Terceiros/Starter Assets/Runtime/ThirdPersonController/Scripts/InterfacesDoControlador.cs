@@ -13,6 +13,9 @@ namespace StarterAssets
         /// <param name="grausParaCima">Positivo sobe a mira, negativo desce.</param>
         /// <param name="grausParaDireita">Positivo vira para a direita, negativo para a esquerda.</param>
         void GirarMira(float grausParaCima, float grausParaDireita);
+
+        /// <summary>Multiplica o giro da câmera feito com o mouse (1 = padrão). O controle não é afetado.</summary>
+        float SensibilidadeDoMouse { get; set; }
     }
 
     /// <summary>
